@@ -1,0 +1,530 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Drehgestell-Prüfung | GT8N-2</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            background-color: #0f172a;
+            color: #f8fafc;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            overflow-x: hidden;
+        }
+
+        /* Hauptcontainer */
+        .app-container {
+            width: 100%;
+            max-width: 480px;
+            margin: 0 auto;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            padding: 16px;
+            position: relative;
+        }
+
+        /* Kopfzeile */
+        .header {
+            text-align: center;
+            padding: 12px 0 8px 0;
+        }
+
+        .header h1 {
+            font-size: 1.35rem;
+            font-weight: 800;
+            letter-spacing: -0.5px;
+            color: #38bdf8;
+            text-transform: uppercase;
+        }
+
+        .header .subtitle {
+            font-size: 0.85rem;
+            color: #94a3b8;
+            margin-top: 2px;
+        }
+
+        /* Status-Leiste */
+        .stats-bar {
+            background: #1e293b;
+            border: 1px solid #334155;
+            border-radius: 10px;
+            padding: 8px 14px;
+            display: flex;
+            justify-content: space-around;
+            margin: 10px 0 16px 0;
+            font-size: 0.82rem;
+        }
+
+        .stat-item {
+            text-align: center;
+        }
+
+        .stat-val {
+            font-weight: 700;
+            font-size: 1rem;
+        }
+
+        .stat-total { color: #cbd5e1; }
+        .stat-done { color: #ef4444; }
+        .stat-open { color: #22c55e; }
+
+        /* Eingabebereich */
+        .input-card {
+            background: #1e293b;
+            border: 2px solid #38bdf8;
+            border-radius: 14px;
+            padding: 14px;
+            margin-bottom: 14px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.3);
+        }
+
+        .input-label {
+            font-size: 0.78rem;
+            font-weight: 700;
+            color: #94a3b8;
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+            margin-bottom: 6px;
+            display: block;
+        }
+
+        .display-input {
+            width: 100%;
+            background: #0f172a;
+            border: 2px solid #475569;
+            border-radius: 10px;
+            color: #ffffff;
+            font-size: 2.2rem;
+            font-weight: 800;
+            text-align: center;
+            letter-spacing: 2px;
+            padding: 12px 8px;
+            outline: none;
+            transition: border-color 0.15s;
+        }
+
+        .display-input:focus {
+            border-color: #38bdf8;
+            box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.25);
+        }
+
+        /* Touch-Tastatur */
+        .keypad {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            margin-bottom: 14px;
+        }
+
+        .key-btn {
+            background: #334155;
+            color: #ffffff;
+            border: 1px solid #475569;
+            border-radius: 12px;
+            font-size: 1.6rem;
+            font-weight: 700;
+            padding: 16px 0;
+            cursor: pointer;
+            user-select: none;
+            touch-action: manipulation;
+            transition: background 0.1s, transform 0.05s;
+        }
+
+        .key-btn:active {
+            background: #64748b;
+            transform: scale(0.96);
+        }
+
+        .key-btn.dash {
+            font-size: 2rem;
+            background: #1e293b;
+            color: #38bdf8;
+        }
+
+        .key-btn.backspace {
+            background: #1e293b;
+            color: #f87171;
+            font-size: 1.5rem;
+        }
+
+        .key-btn.clear {
+            background: #1e293b;
+            color: #fbbf24;
+            font-size: 1.25rem;
+            font-weight: 800;
+        }
+
+        /* Prüfen Button */
+        .btn-check {
+            width: 100%;
+            background: #0284c7;
+            color: #ffffff;
+            border: none;
+            border-radius: 14px;
+            font-size: 1.4rem;
+            font-weight: 800;
+            padding: 18px 0;
+            cursor: pointer;
+            box-shadow: 0 6px 18px rgba(2, 132, 199, 0.4);
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            touch-action: manipulation;
+        }
+
+        .btn-check:active {
+            background: #0369a1;
+            transform: scale(0.98);
+        }
+
+        /* Vollbild-Ergebnis-Overlays */
+        .result-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            display: none;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            padding: 24px;
+            z-index: 9999;
+            animation: fadeIn 0.15s ease-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: scale(0.97); }
+            to { opacity: 1; transform: scale(1); }
+        }
+
+        /* ROTER BILDSCHIRM: schon bearbeitet */
+        .overlay-red {
+            background-color: #dc2626 !important; /* Kräftiges Rot */
+        }
+
+        .overlay-red .result-title {
+            color: #000000 !important; /* SCHWARZER TEXT wie gefordert */
+            font-size: 3.2rem;
+            font-weight: 950;
+            line-height: 1.05;
+            text-transform: uppercase;
+            letter-spacing: -1px;
+            margin-bottom: 24px;
+            text-shadow: 0 1px 2px rgba(255,255,255,0.2);
+        }
+
+        .overlay-red .result-sub {
+            color: #000000 !important;
+            font-size: 1.4rem;
+            font-weight: 700;
+            background: rgba(255, 255, 255, 0.4);
+            padding: 10px 20px;
+            border-radius: 12px;
+            margin-bottom: 40px;
+        }
+
+        .overlay-red .btn-ok {
+            background: #000000;
+            color: #ffffff;
+            border: 3px solid #ffffff;
+        }
+
+        /* DUNKELGRÜNER BILDSCHIRM: bearbeiten */
+        .overlay-green {
+            background-color: #15803d !important; /* Dunkelgrün */
+        }
+
+        .overlay-green .result-title {
+            color: #ffffff !important;
+            font-size: 3.4rem;
+            font-weight: 950;
+            line-height: 1.05;
+            text-transform: uppercase;
+            letter-spacing: -1px;
+            margin-bottom: 24px;
+        }
+
+        .overlay-green .result-sub {
+            color: #ffffff !important;
+            font-size: 1.4rem;
+            font-weight: 700;
+            background: rgba(0, 0, 0, 0.25);
+            padding: 10px 20px;
+            border-radius: 12px;
+            margin-bottom: 40px;
+        }
+
+        .overlay-green .btn-ok {
+            background: #ffffff;
+            color: #15803d;
+            border: 3px solid #0f172a;
+        }
+
+        /* ORANGER / GELBER BILDSCHIRM: Nummer nicht vorhanden */
+        .overlay-yellow {
+            background-color: #d97706 !important; /* Warn-Bernstein / Gelb */
+        }
+
+        .overlay-yellow .result-title {
+            color: #000000 !important;
+            font-size: 2.5rem;
+            font-weight: 950;
+            line-height: 1.1;
+            text-transform: uppercase;
+            margin-bottom: 20px;
+        }
+
+        .overlay-yellow .result-sub {
+            color: #000000 !important;
+            font-size: 1.25rem;
+            font-weight: 700;
+            background: rgba(255, 255, 255, 0.4);
+            padding: 10px 18px;
+            border-radius: 12px;
+            margin-bottom: 40px;
+        }
+
+        .overlay-yellow .btn-ok {
+            background: #000000;
+            color: #ffffff;
+            border: 3px solid #ffffff;
+        }
+
+        /* Großer OK-Button */
+        .btn-ok {
+            width: 82%;
+            max-width: 320px;
+            font-size: 2.2rem;
+            font-weight: 900;
+            padding: 18px 0;
+            border-radius: 18px;
+            cursor: pointer;
+            letter-spacing: 2px;
+            touch-action: manipulation;
+            box-shadow: 0 8px 24px rgba(0,0,0,0.35);
+        }
+
+        .btn-ok:active {
+            transform: scale(0.96);
+        }
+
+        /* Fußbereich / Sync-Info */
+        .footer-info {
+            text-align: center;
+            font-size: 0.75rem;
+            color: #64748b;
+            padding-top: 10px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="app-container">
+    <!-- Header -->
+    <div class="header">
+        <h1>Drehgestell-Prüfung</h1>
+        <div class="subtitle">Avenio GT8N-2 Flottenstatus</div>
+    </div>
+
+    <!-- Statistik -->
+    <div class="stats-bar">
+        <div class="stat-item">
+            <div class="stat-val stat-total" id="stat-total">335</div>
+            <div>Gesamt</div>
+        </div>
+        <div class="stat-item">
+            <div class="stat-val stat-done" id="stat-done">0</div>
+            <div>Bearbeitet</div>
+        </div>
+        <div class="stat-item">
+            <div class="stat-val stat-open" id="stat-open">335</div>
+            <div>Offen</div>
+        </div>
+    </div>
+
+    <!-- Eingabekarte -->
+    <div class="input-card">
+        <label class="input-label" for="dg-input">Drehgestell- / Fahrwerksnr.</label>
+        <input 
+            type="text" 
+            id="dg-input" 
+            class="display-input" 
+            placeholder="z. B. 0205-1" 
+            autocomplete="off" 
+            autocorrect="off" 
+            spellcheck="false"
+            inputmode="text"
+        >
+    </div>
+
+    <!-- Touch-Keypad -->
+    <div class="keypad">
+        <button class="key-btn" onclick="pressKey('1')">1</button>
+        <button class="key-btn" onclick="pressKey('2')">2</button>
+        <button class="key-btn" onclick="pressKey('3')">3</button>
+        <button class="key-btn" onclick="pressKey('4')">4</button>
+        <button class="key-btn" onclick="pressKey('5')">5</button>
+        <button class="key-btn" onclick="pressKey('6')">6</button>
+        <button class="key-btn" onclick="pressKey('7')">7</button>
+        <button class="key-btn" onclick="pressKey('8')">8</button>
+        <button class="key-btn" onclick="pressKey('9')">9</button>
+        <button class="key-btn dash" onclick="pressKey('-')">-</button>
+        <button class="key-btn" onclick="pressKey('0')">0</button>
+        <button class="key-btn backspace" onclick="pressBackspace()">⌫</button>
+    </div>
+
+    <!-- Prüfen-Button -->
+    <button class="btn-check" onclick="checkDrehgestell()">Status Prüfen</button>
+
+    <div class="footer-info">
+        Tipp: Auch Eingabe ohne Bindestrich möglich (z. B. <code>02051</code>)
+    </div>
+</div>
+
+<!-- OVERLAY ROT: schon bearbeitet -->
+<div id="overlay-red" class="result-overlay overlay-red">
+    <div class="result-title">schon<br>bearbeitet</div>
+    <div class="result-sub" id="sub-red">Fahrwerk: 0205-1 | Zug: 3202</div>
+    <button class="btn-ok" onclick="resetToInput()">OK</button>
+</div>
+
+<!-- OVERLAY DUNKELGRÜN: bearbeiten -->
+<div id="overlay-green" class="result-overlay overlay-green">
+    <div class="result-title">bearbeiten</div>
+    <div class="result-sub" id="sub-green">Fahrwerk: 0205-1 | Zug: 3202</div>
+    <button class="btn-ok" onclick="resetToInput()">OK</button>
+</div>
+
+<!-- OVERLAY GELB: Nummer nicht vorhanden -->
+<div id="overlay-yellow" class="result-overlay overlay-yellow">
+    <div class="result-title">Nummer nicht<br>vorhanden</div>
+    <div class="result-sub" id="sub-yellow">Eingabe nicht in Stammliste gefunden</div>
+    <button class="btn-ok" onclick="resetToInput()">OK</button>
+</div>
+
+<script>
+    // Eingebettete Stammdaten (335 Fahrwerke der GT8N-2 Flotte)
+    const STAMMDATEN = [{"fz": "3201", "fw": "0213-2", "done": false}, {"fz": "3201", "fw": "0213-4", "done": false}, {"fz": "3202", "fw": "0205-1", "done": false}, {"fz": "3202", "fw": "0205-2", "done": false}, {"fz": "3202", "fw": "0205-4", "done": false}, {"fz": "3203", "fw": "0276-1", "done": false}, {"fz": "3203", "fw": "0276-2", "done": false}, {"fz": "3203", "fw": "0276-4", "done": false}, {"fz": "3204", "fw": "0241-1", "done": false}, {"fz": "3204", "fw": "0241-2", "done": false}, {"fz": "3204", "fw": "0241-4", "done": false}, {"fz": "3205", "fw": "0229-1", "done": false}, {"fz": "3205", "fw": "0229-2", "done": false}, {"fz": "3205", "fw": "0229-4", "done": false}, {"fz": "3206", "fw": "0261-1", "done": false}, {"fz": "3206", "fw": "0261-2", "done": false}, {"fz": "3206", "fw": "0261-4", "done": false}, {"fz": "3207", "fw": "0222-1", "done": false}, {"fz": "3207", "fw": "0222-2", "done": false}, {"fz": "3207", "fw": "0222-4", "done": false}, {"fz": "3208", "fw": "0278-1", "done": false}, {"fz": "3208", "fw": "0278-2", "done": false}, {"fz": "3208", "fw": "0278-4", "done": false}, {"fz": "3209", "fw": "0268-1", "done": false}, {"fz": "3209", "fw": "0268-2", "done": false}, {"fz": "3209", "fw": "0268-4", "done": false}, {"fz": "3210", "fw": "0238-1", "done": false}, {"fz": "3210", "fw": "0238-2", "done": false}, {"fz": "3210", "fw": "0238-4", "done": false}, {"fz": "3211", "fw": "0232-1", "done": false}, {"fz": "3211", "fw": "0232-2", "done": false}, {"fz": "3211", "fw": "0232-4", "done": false}, {"fz": "3212", "fw": "0226-1", "done": true}, {"fz": "3212", "fw": "0226-2", "done": true}, {"fz": "3212", "fw": "0226-4", "done": true}, {"fz": "3213", "fw": "0239-1", "done": true}, {"fz": "3213", "fw": "0239-2", "done": true}, {"fz": "3213", "fw": "0239-4", "done": true}, {"fz": "3214", "fw": "0215-1", "done": true}, {"fz": "3214", "fw": "0215-2", "done": true}, {"fz": "3214", "fw": "0215-4", "done": true}, {"fz": "3215", "fw": "0209-1", "done": false}, {"fz": "3215", "fw": "0209-2", "done": false}, {"fz": "3215", "fw": "0209-4", "done": false}, {"fz": "3216", "fw": "0207-1", "done": false}, {"fz": "3216", "fw": "0207-2", "done": false}, {"fz": "3216", "fw": "0207-4", "done": false}, {"fz": "3217", "fw": "0237-1", "done": false}, {"fz": "3217", "fw": "0237-2", "done": false}, {"fz": "3217", "fw": "0237-4", "done": false}, {"fz": "3218", "fw": "0240-1", "done": true}, {"fz": "3218", "fw": "0240-2", "done": true}, {"fz": "3218", "fw": "0240-4", "done": true}, {"fz": "3219", "fw": "0214-1", "done": false}, {"fz": "3219", "fw": "0214-2", "done": false}, {"fz": "3219", "fw": "0214-4", "done": false}, {"fz": "3220", "fw": "0260-1", "done": false}, {"fz": "3220", "fw": "0260-2", "done": false}, {"fz": "3220", "fw": "0260-4", "done": false}, {"fz": "3221", "fw": "0231-1", "done": false}, {"fz": "3221", "fw": "0231-2", "done": false}, {"fz": "3221", "fw": "0231-4", "done": false}, {"fz": "3222", "fw": "0208-1", "done": false}, {"fz": "3222", "fw": "0208-2", "done": false}, {"fz": "3222", "fw": "0208-4", "done": false}, {"fz": "3223", "fw": "0202-1", "done": false}, {"fz": "3223", "fw": "0202-2", "done": false}, {"fz": "3223", "fw": "0202-4", "done": false}, {"fz": "3224", "fw": "0227-1", "done": false}, {"fz": "3224", "fw": "0227-2", "done": false}, {"fz": "3224", "fw": "0227-4", "done": false}, {"fz": "3225", "fw": "Rollbock", "done": false}, {"fz": "3225", "fw": "Rollbock", "done": false}, {"fz": "3225", "fw": "Rollbock", "done": false}, {"fz": "3225", "fw": "Rollbock", "done": false}, {"fz": "3226", "fw": "0201-1", "done": true}, {"fz": "3226", "fw": "0201-2", "done": true}, {"fz": "3226", "fw": "0201-4", "done": true}, {"fz": "3227", "fw": "0221-1", "done": false}, {"fz": "3227", "fw": "0221-2", "done": false}, {"fz": "3227", "fw": "0221-4", "done": false}, {"fz": "3228", "fw": "0280-1", "done": false}, {"fz": "3228", "fw": "0280-2", "done": false}, {"fz": "3228", "fw": "0280-4", "done": false}, {"fz": "3229", "fw": "0234-1", "done": false}, {"fz": "3229", "fw": "0234-2", "done": false}, {"fz": "3229", "fw": "0234-4", "done": false}, {"fz": "3230", "fw": "0211-1", "done": true}, {"fz": "3230", "fw": "0211-2", "done": true}, {"fz": "3230", "fw": "0211-4", "done": true}, {"fz": "3231", "fw": "0245-1", "done": false}, {"fz": "3231", "fw": "0245-2", "done": false}, {"fz": "3231", "fw": "0245-4", "done": false}, {"fz": "3232", "fw": "0203-1", "done": false}, {"fz": "3232", "fw": "0203-2", "done": false}, {"fz": "3232", "fw": "0203-4", "done": false}, {"fz": "3233", "fw": "0217-1", "done": false}, {"fz": "3233", "fw": "0217-2", "done": false}, {"fz": "3233", "fw": "0217-4", "done": false}, {"fz": "3234", "fw": "0225-1", "done": false}, {"fz": "3234", "fw": "0225-2", "done": false}, {"fz": "3234", "fw": "0225-4", "done": false}, {"fz": "3235", "fw": "0235-1", "done": true}, {"fz": "3235", "fw": "0235-2", "done": true}, {"fz": "3235", "fw": "0235-4", "done": true}, {"fz": "3236", "fw": "0223-1", "done": false}, {"fz": "3236", "fw": "0223-2", "done": false}, {"fz": "3236", "fw": "0223-4", "done": false}, {"fz": "3237", "fw": "0219-1", "done": false}, {"fz": "3237", "fw": "0219-2", "done": false}, {"fz": "3237", "fw": "0219-4", "done": false}, {"fz": "3238", "fw": "0288-1", "done": false}, {"fz": "3238", "fw": "0288-2", "done": false}, {"fz": "3238", "fw": "0288-4", "done": false}, {"fz": "3239", "fw": "0233-1", "done": false}, {"fz": "3239", "fw": "0233-2", "done": false}, {"fz": "3239", "fw": "0233-4", "done": false}, {"fz": "3240", "fw": "0242-1", "done": false}, {"fz": "3240", "fw": "0242-2", "done": false}, {"fz": "3240", "fw": "0242-4", "done": false}, {"fz": "3241", "fw": "0206-1", "done": false}, {"fz": "3241", "fw": "0206-2", "done": false}, {"fz": "3241", "fw": "0206-4", "done": false}, {"fz": "3242", "fw": "0270-1", "done": false}, {"fz": "3242", "fw": "0270-2", "done": false}, {"fz": "3242", "fw": "0270-4", "done": false}, {"fz": "3243", "fw": "0281-1", "done": false}, {"fz": "3243", "fw": "0281-2", "done": false}, {"fz": "3243", "fw": "0281-4", "done": false}, {"fz": "3244", "fw": "0282-1", "done": false}, {"fz": "3244", "fw": "0282-2", "done": false}, {"fz": "3244", "fw": "0282-4", "done": false}, {"fz": "3245", "fw": "0283-1", "done": true}, {"fz": "3245", "fw": "0283-2", "done": true}, {"fz": "3245", "fw": "0283-4", "done": true}, {"fz": "3246", "fw": "0284-1", "done": false}, {"fz": "3246", "fw": "0284-2", "done": false}, {"fz": "3246", "fw": "0284-4", "done": false}, {"fz": "3247", "fw": "0285-1", "done": false}, {"fz": "3247", "fw": "0285-2", "done": false}, {"fz": "3247", "fw": "0285-4", "done": false}, {"fz": "3248", "fw": "0286-1", "done": false}, {"fz": "3248", "fw": "0286-2", "done": false}, {"fz": "3248", "fw": "0286-4", "done": false}, {"fz": "3249", "fw": "0287-1", "done": false}, {"fz": "3249", "fw": "0287-2", "done": false}, {"fz": "3249", "fw": "0287-4", "done": false}, {"fz": "3401", "fw": "0246-1", "done": true}, {"fz": "3401", "fw": "0246-2", "done": true}, {"fz": "3401", "fw": "0246-4", "done": true}, {"fz": "3402", "fw": "0255-1", "done": false}, {"fz": "3402", "fw": "0255-2", "done": false}, {"fz": "3402", "fw": "0255-4", "done": false}, {"fz": "3403", "fw": "0265-1", "done": false}, {"fz": "3403", "fw": "0265-2", "done": false}, {"fz": "3403", "fw": "0265-4", "done": false}, {"fz": "3404", "fw": "0271-1", "done": false}, {"fz": "3404", "fw": "0271-2", "done": false}, {"fz": "3404", "fw": "0271-4", "done": false}, {"fz": "3405", "fw": "0257-1", "done": false}, {"fz": "3405", "fw": "0257-2", "done": false}, {"fz": "3405", "fw": "0257-4", "done": false}, {"fz": "3406", "fw": "0272-1", "done": false}, {"fz": "3406", "fw": "0272-2", "done": false}, {"fz": "3406", "fw": "0272-4", "done": false}, {"fz": "3407", "fw": "0228-1", "done": false}, {"fz": "3407", "fw": "0228-2", "done": false}, {"fz": "3407", "fw": "0228-4", "done": false}, {"fz": "3408", "fw": "0244-1", "done": false}, {"fz": "3408", "fw": "0244-2", "done": false}, {"fz": "3408", "fw": "0244-4", "done": false}, {"fz": "3409", "fw": "0256-1", "done": false}, {"fz": "3409", "fw": "0256-2", "done": false}, {"fz": "3409", "fw": "0256-4", "done": false}, {"fz": "3410", "fw": "0254-1", "done": true}, {"fz": "3410", "fw": "0254-2", "done": true}, {"fz": "3410", "fw": "0254-4", "done": true}, {"fz": "3411", "fw": "0269-1", "done": false}, {"fz": "3411", "fw": "0269-2", "done": false}, {"fz": "3411", "fw": "0269-4", "done": false}, {"fz": "3412", "fw": "0224-1", "done": false}, {"fz": "3412", "fw": "0224-2", "done": false}, {"fz": "3412", "fw": "0224-4", "done": false}, {"fz": "3413", "fw": "0216-1", "done": false}, {"fz": "3413", "fw": "0216-2", "done": false}, {"fz": "3413", "fw": "0216-4", "done": false}, {"fz": "3414", "fw": "0264-1", "done": true}, {"fz": "3414", "fw": "0264-2", "done": true}, {"fz": "3414", "fw": "0264-4", "done": true}, {"fz": "3415", "fw": "0274-1", "done": false}, {"fz": "3415", "fw": "0274-2", "done": false}, {"fz": "3415", "fw": "0274-4", "done": false}, {"fz": "3416", "fw": "0218-1", "done": false}, {"fz": "3416", "fw": "0218-2", "done": false}, {"fz": "3416", "fw": "0218-4", "done": false}, {"fz": "3417", "fw": "0259-1", "done": true}, {"fz": "3417", "fw": "0259-2", "done": true}, {"fz": "3417", "fw": "0259-4", "done": true}, {"fz": "3418", "fw": "0220-1", "done": true}, {"fz": "3418", "fw": "0220-2", "done": true}, {"fz": "3418", "fw": "0220-4", "done": true}, {"fz": "3419", "fw": "0263-1", "done": true}, {"fz": "3419", "fw": "0263-2", "done": true}, {"fz": "3419", "fw": "0263-4", "done": true}, {"fz": "3420", "fw": "0262-1", "done": true}, {"fz": "3420", "fw": "0262-2", "done": true}, {"fz": "3420", "fw": "0262-4", "done": true}, {"fz": "3421", "fw": "0266-1", "done": false}, {"fz": "3421", "fw": "0266-2", "done": false}, {"fz": "3421", "fw": "0266-4", "done": false}, {"fz": "3422", "fw": "0230-1", "done": false}, {"fz": "3422", "fw": "0230-2", "done": false}, {"fz": "3422", "fw": "0230-4", "done": false}, {"fz": "3423", "fw": "0248-1", "done": false}, {"fz": "3423", "fw": "0248-2", "done": false}, {"fz": "3423", "fw": "0248-4", "done": false}, {"fz": "3424", "fw": "0258-1", "done": false}, {"fz": "3424", "fw": "0258-2", "done": false}, {"fz": "3424", "fw": "0258-4", "done": false}, {"fz": "3425", "fw": "0253-1", "done": false}, {"fz": "3425", "fw": "0253-2", "done": false}, {"fz": "3425", "fw": "0253-4", "done": false}, {"fz": "3426", "fw": "0267-1", "done": true}, {"fz": "3426", "fw": "0267-2", "done": true}, {"fz": "3426", "fw": "0267-4", "done": true}, {"fz": "3427", "fw": "0277-1", "done": true}, {"fz": "3427", "fw": "0277-2", "done": true}, {"fz": "3427", "fw": "0277-4", "done": true}, {"fz": "3428", "fw": "0236-1", "done": true}, {"fz": "3428", "fw": "0236-2", "done": true}, {"fz": "3428", "fw": "0236-4", "done": true}, {"fz": "3429", "fw": "0279-1", "done": false}, {"fz": "3429", "fw": "0279-2", "done": false}, {"fz": "3429", "fw": "0279-4", "done": false}, {"fz": "3430", "fw": "0252-1", "done": false}, {"fz": "3430", "fw": "0252-2", "done": false}, {"fz": "3430", "fw": "0252-4", "done": false}, {"fz": "3431", "fw": "0251-1", "done": false}, {"fz": "3431", "fw": "0251-2", "done": false}, {"fz": "3431", "fw": "0251-4", "done": false}, {"fz": "3432", "fw": "0250-1", "done": false}, {"fz": "3432", "fw": "0250-2", "done": false}, {"fz": "3432", "fw": "0250-4", "done": false}, {"fz": "3433", "fw": "0275-1", "done": false}, {"fz": "3433", "fw": "0275-2", "done": false}, {"fz": "3433", "fw": "0275-4", "done": false}, {"fz": "3434", "fw": "0273-1", "done": false}, {"fz": "3434", "fw": "0273-2", "done": false}, {"fz": "3434", "fw": "0273-4", "done": false}, {"fz": "3435", "fw": "0249-1", "done": true}, {"fz": "3435", "fw": "0249-2", "done": true}, {"fz": "3435", "fw": "0249-4", "done": true}];
+
+    const inputField = document.getElementById('dg-input');
+
+    // Aktualisiere Statistik
+    function updateStats() {
+        const total = STAMMDATEN.length;
+        const done = STAMMDATEN.filter(d => d.done).length;
+        const open = total - done;
+
+        document.getElementById('stat-total').innerText = total;
+        document.getElementById('stat-done').innerText = done;
+        document.getElementById('stat-open').innerText = open;
+    }
+    updateStats();
+
+    // Tastendruck simulieren
+    function pressKey(key) {
+        inputField.value += key;
+        inputField.focus();
+    }
+
+    function pressBackspace() {
+        inputField.value = inputField.value.slice(0, -1);
+        inputField.focus();
+    }
+
+    function pressClear() {
+        inputField.value = '';
+        inputField.focus();
+    }
+
+    // Enter-Taste im Textfeld unterstützt
+    inputField.addEventListener('keydown', function(e) {
+        if (e.key === 'Enter') {
+            checkDrehgestell();
+        }
+    });
+
+    // Bereinigung für Fehlertoleranz beim Suchen
+    function normalize(str) {
+        if (!str) return '';
+        return String(str).trim().toLowerCase().replace(/[\s\-_]/g, '');
+    }
+
+    // Status Prüfung
+    function checkDrehgestell() {
+        const rawVal = inputField.value.trim();
+        if (!rawVal) {
+            inputField.focus();
+            return;
+        }
+
+        const normVal = normalize(rawVal);
+
+        // Finde Treffer (exakter Abgleich oder normalisiert ohne Bindestrich)
+        const match = STAMMDATEN.find(item => {
+            const rawFw = item.fw.trim().toLowerCase();
+            const normFw = normalize(item.fw);
+            return rawFw === rawVal.toLowerCase() || normFw === normVal;
+        });
+
+        if (!match) {
+            // Nummer nicht vorhanden
+            document.getElementById('sub-yellow').innerHTML = `Eingegeben: <strong>${escapeHtml(rawVal)}</strong><br>In Stammliste nicht vorhanden`;
+            showOverlay('overlay-yellow');
+            return;
+        }
+
+        const detailText = `Fahrwerk: <strong>${escapeHtml(match.fw)}</strong> &nbsp;|&nbsp; Zug: <strong>${escapeHtml(match.fz)}</strong>`;
+
+        if (match.done) {
+            // Roter Bildschirm: schon bearbeitet (schwarzer Text)
+            document.getElementById('sub-red').innerHTML = detailText;
+            showOverlay('overlay-red');
+        } else {
+            // Dunkelgrüner Bildschirm: bearbeiten
+            document.getElementById('sub-green').innerHTML = detailText;
+            showOverlay('overlay-green');
+        }
+    }
+
+    function showOverlay(id) {
+        document.getElementById(id).style.display = 'flex';
+    }
+
+    function resetToInput() {
+        // Alle Overlays schließen
+        document.getElementById('overlay-red').style.display = 'none';
+        document.getElementById('overlay-green').style.display = 'none';
+        document.getElementById('overlay-yellow').style.display = 'none';
+
+        // Eingabefeld leeren und wieder fokussieren
+        inputField.value = '';
+        inputField.focus();
+    }
+
+    function escapeHtml(text) {
+        const div = document.createElement('div');
+        div.innerText = text;
+        return div.innerHTML;
+    }
+
+    // Initialer Fokus
+    window.onload = function() {
+        inputField.focus();
+    };
+</script>
+
+</body>
+</html>
