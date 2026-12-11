@@ -366,7 +366,8 @@
             autocomplete="off" 
             autocorrect="off" 
             spellcheck="false"
-            inputmode="text"
+            inputmode="none"
+            readonly
         >
     </div>
 
@@ -433,25 +434,45 @@
     }
     updateStats();
 
-    // Tastendruck simulieren
+    // Tastendruck über die Buttons
     function pressKey(key) {
         inputField.value += key;
-        inputField.focus();
     }
 
     function pressBackspace() {
         inputField.value = inputField.value.slice(0, -1);
-        inputField.focus();
     }
 
     function pressClear() {
         inputField.value = '';
-        inputField.focus();
     }
 
-    // Enter-Taste im Textfeld unterstützt
-    inputField.addEventListener('keydown', function(e) {
-        if (e.key === 'Enter') {
+    // Tastaturunterstützung (auch wenn das Feld readonly ist, z. B. am PC/Laptop)
+    window.addEventListener('keydown', function(e) {
+        // Wenn ein Vollbild-Overlay offen ist: Enter oder Leertaste schließt es
+        const redVisible = document.getElementById('overlay-red').style.display === 'flex';
+        const greenVisible = document.getElementById('overlay-green').style.display === 'flex';
+        const yellowVisible = document.getElementById('overlay-yellow').style.display === 'flex';
+        if (redVisible || greenVisible || yellowVisible) {
+            if (e.key === 'Enter' || e.key === ' ' || e.key === 'Escape') {
+                e.preventDefault();
+                resetToInput();
+            }
+            return;
+        }
+
+        if (e.key >= '0' && e.key <= '9') {
+            pressKey(e.key);
+        } else if (e.key === '-' || e.key === '_') {
+            pressKey('-');
+        } else if (e.key === 'Backspace') {
+            e.preventDefault();
+            pressBackspace();
+        } else if (e.key === 'Escape' || e.key === 'Delete') {
+            e.preventDefault();
+            pressClear();
+        } else if (e.key === 'Enter') {
+            e.preventDefault();
             checkDrehgestell();
         }
     });
@@ -465,10 +486,7 @@
     // Status Prüfung
     function checkDrehgestell() {
         const rawVal = inputField.value.trim();
-        if (!rawVal) {
-            inputField.focus();
-            return;
-        }
+        if (!rawVal) return;
 
         const normVal = normalize(rawVal);
 
@@ -511,7 +529,6 @@
 
         // Eingabefeld leeren und wieder fokussieren
         inputField.value = '';
-        inputField.focus();
     }
 
     function escapeHtml(text) {
@@ -520,10 +537,8 @@
         return div.innerHTML;
     }
 
-    // Initialer Fokus
-    window.onload = function() {
-        inputField.focus();
-    };
+    // Bereit
+    window.onload = function() {};
 </script>
 
 </body>
