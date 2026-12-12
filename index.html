@@ -3,438 +3,527 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Drehgestell-Prüfung | GT8N-2</title>
+    <title>PR1793 Drehgestell-Checker</title>
     <style>
         * {
             box-sizing: border-box;
             margin: 0;
             padding: 0;
-            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-            -webkit-tap-highlight-color: transparent;
+            user-select: none;
+            -webkit-user-select: none;
         }
 
         body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
             background-color: #0f172a;
             color: #f8fafc;
             min-height: 100vh;
             display: flex;
             flex-direction: column;
-            justify-content: space-between;
             overflow-x: hidden;
         }
 
-        /* Hauptcontainer */
-        .app-container {
-            width: 100%;
-            max-width: 480px;
-            margin: 0 auto;
-            min-height: 100vh;
+        /* Header & Statistik */
+        header {
+            background: #1e293b;
+            padding: 12px 16px;
+            border-bottom: 2px solid #334155;
             display: flex;
             flex-direction: column;
-            padding: 16px;
-            position: relative;
+            gap: 6px;
         }
 
-        /* Kopfzeile */
-        .header {
-            text-align: center;
-            padding: 12px 0 8px 0;
-        }
-
-        .header h1 {
-            font-size: 1.35rem;
-            font-weight: 800;
-            letter-spacing: -0.5px;
+        .header-title {
+            font-size: 1.1rem;
+            font-weight: 700;
+            letter-spacing: 0.5px;
             color: #38bdf8;
-            text-transform: uppercase;
-        }
-
-        .header .subtitle {
-            font-size: 0.85rem;
-            color: #94a3b8;
-            margin-top: 2px;
-        }
-
-        /* Status-Leiste */
-        .stats-bar {
-            background: #1e293b;
-            border: 1px solid #334155;
-            border-radius: 10px;
-            padding: 8px 14px;
             display: flex;
-            justify-content: space-around;
-            margin: 10px 0 16px 0;
-            font-size: 0.82rem;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .stats-bar {
+            display: flex;
+            gap: 8px;
+            font-size: 0.8rem;
+            font-weight: 600;
         }
 
         .stat-item {
+            flex: 1;
+            padding: 5px 8px;
+            border-radius: 6px;
             text-align: center;
         }
 
-        .stat-val {
-            font-weight: 700;
-            font-size: 1rem;
+        .stat-total { background: #334155; color: #f8fafc; }
+        .stat-done { background: #991b1b; color: #fef2f2; }
+        .stat-nio { background: #b45309; color: #fef3c7; }
+        .stat-open { background: #166534; color: #f0fdf4; }
+
+        /* Hauptcontainer */
+        main {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            padding: 12px 16px;
+            max-width: 480px;
+            margin: 0 auto;
+            width: 100%;
         }
 
-        .stat-total { color: #cbd5e1; }
-        .stat-done { color: #ef4444; }
-        .stat-open { color: #22c55e; }
-
-        /* Eingabebereich */
-        .input-card {
-            background: #1e293b;
-            border: 2px solid #38bdf8;
-            border-radius: 14px;
-            padding: 14px;
-            margin-bottom: 14px;
-            box-shadow: 0 4px 20px rgba(0,0,0,0.3);
+        /* Eingabe-Anzeige */
+        .display-container {
+            margin-bottom: 12px;
         }
 
         .input-label {
-            font-size: 0.78rem;
-            font-weight: 700;
+            font-size: 0.85rem;
+            font-weight: 600;
             color: #94a3b8;
-            text-transform: uppercase;
-            letter-spacing: 0.8px;
-            margin-bottom: 6px;
+            margin-bottom: 4px;
             display: block;
         }
 
         .display-input {
             width: 100%;
-            background: #0f172a;
-            border: 2px solid #475569;
+            height: 60px;
+            background: #1e293b;
+            border: 2px solid #38bdf8;
             border-radius: 10px;
             color: #ffffff;
-            font-size: 2.2rem;
-            font-weight: 800;
+            font-size: 1.8rem;
+            font-weight: 700;
             text-align: center;
             letter-spacing: 2px;
-            padding: 12px 8px;
             outline: none;
-            transition: border-color 0.15s;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.3);
+            caret-color: transparent;
         }
 
-        .display-input:focus {
-            border-color: #38bdf8;
-            box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.25);
+        .display-input::placeholder {
+            color: #475569;
+            font-size: 1.2rem;
+            letter-spacing: 0px;
         }
 
         /* Touch-Tastatur */
         .keypad {
             display: grid;
             grid-template-columns: repeat(3, 1fr);
-            gap: 10px;
-            margin-bottom: 14px;
+            gap: 8px;
+            flex: 1;
         }
 
         .key-btn {
-            background: #334155;
-            color: #ffffff;
-            border: 1px solid #475569;
-            border-radius: 12px;
+            background: #1e293b;
+            color: #f8fafc;
+            border: 1px solid #334155;
+            border-radius: 10px;
             font-size: 1.6rem;
             font-weight: 700;
-            padding: 16px 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
             cursor: pointer;
-            user-select: none;
-            touch-action: manipulation;
-            transition: background 0.1s, transform 0.05s;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+            transition: background 0.08s, transform 0.08s;
+            min-height: 52px;
         }
 
         .key-btn:active {
-            background: #64748b;
+            background: #334155;
             transform: scale(0.96);
         }
 
-        .key-btn.dash {
-            font-size: 2rem;
-            background: #1e293b;
-            color: #38bdf8;
+        .key-action {
+            background: #334155;
+            font-size: 1.2rem;
+            color: #cbd5e1;
         }
 
-        .key-btn.backspace {
-            background: #1e293b;
-            color: #f87171;
-            font-size: 1.5rem;
+        .key-action:active {
+            background: #475569;
         }
 
-        .key-btn.clear {
-            background: #1e293b;
-            color: #fbbf24;
-            font-size: 1.25rem;
-            font-weight: 800;
-        }
-
-        /* Prüfen Button */
-        .btn-check {
-            width: 100%;
+        .key-check {
+            grid-column: span 3;
             background: #0284c7;
             color: #ffffff;
-            border: none;
-            border-radius: 14px;
-            font-size: 1.4rem;
+            font-size: 1.3rem;
             font-weight: 800;
-            padding: 18px 0;
-            cursor: pointer;
-            box-shadow: 0 6px 18px rgba(2, 132, 199, 0.4);
-            letter-spacing: 1px;
-            text-transform: uppercase;
-            touch-action: manipulation;
+            min-height: 56px;
+            border-color: #38bdf8;
         }
 
-        .btn-check:active {
+        .key-check:active {
             background: #0369a1;
-            transform: scale(0.98);
         }
 
         /* Vollbild-Ergebnis-Overlays */
-        .result-overlay {
+        .overlay {
             position: fixed;
             top: 0;
             left: 0;
-            width: 100vw;
-            height: 100vh;
+            right: 0;
+            bottom: 0;
+            z-index: 9999;
             display: none;
             flex-direction: column;
-            justify-content: center;
+            justify-content: space-between;
             align-items: center;
+            padding: 24px 20px;
             text-align: center;
-            padding: 24px;
-            z-index: 9999;
-            animation: fadeIn 0.15s ease-out;
         }
 
-        @keyframes fadeIn {
-            from { opacity: 0; transform: scale(0.97); }
-            to { opacity: 1; transform: scale(1); }
+        /* 1. ROT: Schon bearbeitet */
+        #overlay-red {
+            background: #dc2626;
+            color: #000000;
         }
 
-        /* ROTER BILDSCHIRM: schon bearbeitet */
-        .overlay-red {
-            background-color: #dc2626 !important; /* Kräftiges Rot */
-        }
-
-        .overlay-red .result-title {
-            color: #000000 !important; /* SCHWARZER TEXT wie gefordert */
-            font-size: 3.2rem;
-            font-weight: 950;
-            line-height: 1.05;
-            text-transform: uppercase;
-            letter-spacing: -1px;
-            margin-bottom: 24px;
-            text-shadow: 0 1px 2px rgba(255,255,255,0.2);
-        }
-
-        .overlay-red .result-sub {
-            color: #000000 !important;
-            font-size: 1.4rem;
-            font-weight: 700;
-            background: rgba(255, 255, 255, 0.4);
-            padding: 10px 20px;
-            border-radius: 12px;
-            margin-bottom: 40px;
-        }
-
-        .overlay-red .btn-ok {
-            background: #000000;
+        /* 2. DUNKELGRÜN: Bearbeiten */
+        #overlay-green {
+            background: #14532d;
             color: #ffffff;
-            border: 3px solid #ffffff;
         }
 
-        /* DUNKELGRÜNER BILDSCHIRM: bearbeiten */
-        .overlay-green {
-            background-color: #15803d !important; /* Dunkelgrün */
+        /* 3. GELB: Nicht vorhanden */
+        #overlay-yellow {
+            background: #eab308;
+            color: #000000;
         }
 
-        .overlay-green .result-title {
-            color: #ffffff !important;
-            font-size: 3.4rem;
-            font-weight: 950;
-            line-height: 1.05;
-            text-transform: uppercase;
-            letter-spacing: -1px;
-            margin-bottom: 24px;
+        /* 4. ANTHRAZIT/WARNUNG: n.i.O. mit Drehgestell-Schema */
+        #overlay-nio {
+            background: #090d16;
+            color: #f8fafc;
+            overflow-y: auto;
         }
 
-        .overlay-green .result-sub {
-            color: #ffffff !important;
-            font-size: 1.4rem;
-            font-weight: 700;
-            background: rgba(0, 0, 0, 0.25);
-            padding: 10px 20px;
-            border-radius: 12px;
-            margin-bottom: 40px;
-        }
-
-        .overlay-green .btn-ok {
-            background: #ffffff;
-            color: #15803d;
-            border: 3px solid #0f172a;
-        }
-
-        /* ORANGER / GELBER BILDSCHIRM: Nummer nicht vorhanden */
-        .overlay-yellow {
-            background-color: #d97706 !important; /* Warn-Bernstein / Gelb */
-        }
-
-        .overlay-yellow .result-title {
-            color: #000000 !important;
-            font-size: 2.5rem;
-            font-weight: 950;
-            line-height: 1.1;
-            text-transform: uppercase;
-            margin-bottom: 20px;
-        }
-
-        .overlay-yellow .result-sub {
-            color: #000000 !important;
-            font-size: 1.25rem;
-            font-weight: 700;
-            background: rgba(255, 255, 255, 0.4);
-            padding: 10px 18px;
-            border-radius: 12px;
-            margin-bottom: 40px;
-        }
-
-        .overlay-yellow .btn-ok {
-            background: #000000;
-            color: #ffffff;
-            border: 3px solid #ffffff;
-        }
-
-        /* Großer OK-Button */
-        .btn-ok {
-            width: 82%;
-            max-width: 320px;
+        .result-main {
+            margin-top: 10px;
             font-size: 2.2rem;
             font-weight: 900;
-            padding: 18px 0;
-            border-radius: 18px;
-            cursor: pointer;
-            letter-spacing: 2px;
-            touch-action: manipulation;
-            box-shadow: 0 8px 24px rgba(0,0,0,0.35);
+            line-height: 1.2;
+            text-transform: uppercase;
+            letter-spacing: 1px;
         }
 
-        .btn-ok:active {
-            transform: scale(0.96);
+        .result-sub {
+            font-size: 1.2rem;
+            font-weight: 700;
+            margin-top: 8px;
         }
 
-        /* Fußbereich / Sync-Info */
-        .footer-info {
+        /* Schema-Komponenten für n.i.O. */
+        .nio-badge {
+            display: inline-block;
+            background: #dc2626;
+            color: #ffffff;
+            font-size: 1rem;
+            font-weight: 800;
+            padding: 6px 14px;
+            border-radius: 20px;
+            letter-spacing: 1px;
+            margin-bottom: 6px;
+        }
+
+        .nio-header-text {
+            font-size: 1.8rem;
+            font-weight: 900;
+            color: #ef4444;
+            margin-bottom: 2px;
+        }
+
+        .direction-arrow {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            font-size: 0.95rem;
+            font-weight: 700;
+            color: #38bdf8;
+            margin: 10px 0 14px 0;
+            background: #1e293b;
+            padding: 8px 14px;
+            border-radius: 8px;
+            border: 1px solid #334155;
+            width: 100%;
+            max-width: 360px;
+        }
+
+        .bogie-frame {
+            width: 100%;
+            max-width: 360px;
+            background: #1e293b;
+            border: 2px solid #475569;
+            border-radius: 12px;
+            padding: 16px 14px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.5);
+        }
+
+        .wheels-row {
+            display: flex;
+            justify-content: space-between;
+            gap: 16px;
+        }
+
+        .wheel-box {
+            flex: 1;
+            padding: 14px 8px;
+            border-radius: 8px;
+            font-size: 1.15rem;
+            font-weight: 800;
+            letter-spacing: 0.5px;
             text-align: center;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.4);
+            border: 2px solid transparent;
+        }
+
+        .wheel-neutral {
+            background: #334155;
+            color: #cbd5e1;
+            border-color: #475569;
+        }
+
+        .wheel-error {
+            background: #dc2626;
+            color: #ffffff;
+            border-color: #f87171;
+            box-shadow: 0 0 15px rgba(239, 68, 68, 0.6);
+            animation: pulse-red 1.5s infinite;
+        }
+
+        @keyframes pulse-red {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.03); }
+            100% { transform: scale(1); }
+        }
+
+        .bogie-center {
+            background: #0f172a;
+            border: 2px dashed #64748b;
+            border-radius: 8px;
+            padding: 14px 10px;
+            text-align: center;
+        }
+
+        .bogie-center-label {
             font-size: 0.75rem;
-            color: #64748b;
-            padding-top: 10px;
+            color: #94a3b8;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 2px;
+        }
+
+        .bogie-center-number {
+            font-size: 1.9rem;
+            font-weight: 900;
+            color: #38bdf8;
+            letter-spacing: 2px;
+        }
+
+        .nio-note-box {
+            width: 100%;
+            max-width: 360px;
+            background: #271414;
+            border: 1px solid #7f1d1d;
+            border-radius: 8px;
+            padding: 10px 12px;
+            margin-top: 10px;
+            text-align: left;
+            font-size: 0.9rem;
+            color: #fca5a5;
+            line-height: 1.4;
+        }
+
+        /* Bestätigen / Zurück Button */
+        .btn-overlay-ok {
+            width: 100%;
+            max-width: 360px;
+            height: 58px;
+            border-radius: 10px;
+            font-size: 1.3rem;
+            font-weight: 800;
+            letter-spacing: 1px;
+            cursor: pointer;
+            border: none;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.3);
+            margin-top: 14px;
+        }
+
+        #overlay-red .btn-overlay-ok {
+            background: #000000;
+            color: #ffffff;
+        }
+
+        #overlay-green .btn-overlay-ok {
+            background: #ffffff;
+            color: #14532d;
+        }
+
+        #overlay-yellow .btn-overlay-ok {
+            background: #000000;
+            color: #ffffff;
+        }
+
+        #overlay-nio .btn-overlay-ok {
+            background: #38bdf8;
+            color: #0f172a;
         }
     </style>
 </head>
 <body>
 
-<div class="app-container">
-    <!-- Header -->
-    <div class="header">
-        <h1>Drehgestell-Prüfung</h1>
-        <div class="subtitle">Avenio GT8N-2 Flottenstatus</div>
-    </div>
-
-    <!-- Statistik -->
-    <div class="stats-bar">
-        <div class="stat-item">
-            <div class="stat-val stat-total" id="stat-total">335</div>
-            <div>Gesamt</div>
+    <header>
+        <div class="header-title">
+            <span>PR1793 Drehgestell-Checker</span>
+            <span style="font-size: 0.8rem; color: #94a3b8;">GT8N-2</span>
         </div>
-        <div class="stat-item">
-            <div class="stat-val stat-done" id="stat-done">0</div>
-            <div>Bearbeitet</div>
+        <div class="stats-bar">
+            <div class="stat-item stat-total">Gesamt: <span id="stat-total">0</span></div>
+            <div class="stat-item stat-done">Erledigt: <span id="stat-done">0</span></div>
+            <div class="stat-item stat-nio">n.i.O.: <span id="stat-nio">0</span></div>
+            <div class="stat-item stat-open">Offen: <span id="stat-open">0</span></div>
         </div>
-        <div class="stat-item">
-            <div class="stat-val stat-open" id="stat-open">335</div>
-            <div>Offen</div>
+    </header>
+
+    <main>
+        <div class="display-container">
+            <label class="input-label" for="dg-input">Fahrwerk- / Drehgestellnummer:</label>
+            <input 
+                type="text" 
+                id="dg-input" 
+                class="display-input" 
+                placeholder="z. B. 0283-4" 
+                autocomplete="off" 
+                autocorrect="off" 
+                spellcheck="false"
+                inputmode="none"
+                readonly
+            >
         </div>
+
+        <div class="keypad">
+            <button class="key-btn" onclick="pressKey('1')">1</button>
+            <button class="key-btn" onclick="pressKey('2')">2</button>
+            <button class="key-btn" onclick="pressKey('3')">3</button>
+
+            <button class="key-btn" onclick="pressKey('4')">4</button>
+            <button class="key-btn" onclick="pressKey('5')">5</button>
+            <button class="key-btn" onclick="pressKey('6')">6</button>
+
+            <button class="key-btn" onclick="pressKey('7')">7</button>
+            <button class="key-btn" onclick="pressKey('8')">8</button>
+            <button class="key-btn" onclick="pressKey('9')">9</button>
+
+            <button class="key-btn key-action" onclick="pressClear()">CLR</button>
+            <button class="key-btn" onclick="pressKey('0')">0</button>
+            <button class="key-btn key-action" onclick="pressBackspace()">⌫</button>
+
+            <button class="key-btn key-action" onclick="pressKey('-')">—</button>
+            <button class="key-btn key-check" style="grid-column: span 2;" onclick="checkDrehgestell()">PRÜFEN</button>
+        </div>
+    </main>
+
+    <!-- Overlay 1: ROT (Erledigt) -->
+    <div id="overlay-red" class="overlay">
+        <div>
+            <div class="result-main">SCHON BEARBEITET</div>
+            <div class="result-sub" id="sub-red">Fahrwerk: 0205-1 | Zug: 3202</div>
+        </div>
+        <div style="font-size: 4rem;">✔</div>
+        <button class="btn-overlay-ok" onclick="resetToInput()">OK / WEITER</button>
     </div>
 
-    <!-- Eingabekarte -->
-    <div class="input-card">
-        <label class="input-label" for="dg-input">Drehgestell- / Fahrwerksnr.</label>
-        <input 
-            type="text" 
-            id="dg-input" 
-            class="display-input" 
-            placeholder="z. B. 0205-1" 
-            autocomplete="off" 
-            autocorrect="off" 
-            spellcheck="false"
-            inputmode="none"
-            readonly
-        >
+    <!-- Overlay 2: DUNKELGRÜN (Offen) -->
+    <div id="overlay-green" class="overlay">
+        <div>
+            <div class="result-main">BEARBEITEN</div>
+            <div class="result-sub" id="sub-green">Fahrwerk: 0205-1 | Zug: 3202</div>
+        </div>
+        <div style="font-size: 4rem;">🔧</div>
+        <button class="btn-overlay-ok" onclick="resetToInput()">OK / WEITER</button>
     </div>
 
-    <!-- Touch-Keypad -->
-    <div class="keypad">
-        <button class="key-btn" onclick="pressKey('1')">1</button>
-        <button class="key-btn" onclick="pressKey('2')">2</button>
-        <button class="key-btn" onclick="pressKey('3')">3</button>
-        <button class="key-btn" onclick="pressKey('4')">4</button>
-        <button class="key-btn" onclick="pressKey('5')">5</button>
-        <button class="key-btn" onclick="pressKey('6')">6</button>
-        <button class="key-btn" onclick="pressKey('7')">7</button>
-        <button class="key-btn" onclick="pressKey('8')">8</button>
-        <button class="key-btn" onclick="pressKey('9')">9</button>
-        <button class="key-btn dash" onclick="pressKey('-')">-</button>
-        <button class="key-btn" onclick="pressKey('0')">0</button>
-        <button class="key-btn backspace" onclick="pressBackspace()">⌫</button>
+    <!-- Overlay 3: GELB (Nicht vorhanden) -->
+    <div id="overlay-yellow" class="overlay">
+        <div>
+            <div class="result-main">NUMMER NICHT VORHANDEN</div>
+            <div class="result-sub" id="sub-yellow">0000</div>
+        </div>
+        <div style="font-size: 4rem;">⚠️</div>
+        <button class="btn-overlay-ok" onclick="resetToInput()">ZURÜCK</button>
     </div>
 
-    <!-- Prüfen-Button -->
-    <button class="btn-check" onclick="checkDrehgestell()">Status Prüfen</button>
+    <!-- Overlay 4: n.i.O. (Fahrwerks-Schema) -->
+    <div id="overlay-nio" class="overlay">
+        <div style="width: 100%; display: flex; flex-direction: column; align-items: center;">
+            <div class="nio-badge">⚠️ IN WORK / n.i.O.</div>
+            <div class="nio-header-text" id="nio-header-text">RAD 16 OFFEN</div>
+            <div style="font-size: 0.95rem; color: #94a3b8;" id="nio-sub-info">Zug: 3245 | Wagen: B</div>
 
-    <div class="footer-info">
-        Tipp: Auch Eingabe ohne Bindestrich möglich (z. B. <code>02051</code>)
+            <div class="direction-arrow">
+                <span>Blickrichtung zum A-Wagen</span>
+                <span style="font-size: 1.2rem;">────────►</span>
+            </div>
+
+            <!-- Drehgestell-Körper mit 4 Rädern -->
+            <div class="bogie-frame">
+                <!-- Obere Achse -->
+                <div class="wheels-row">
+                    <div class="wheel-box" id="wh-top-left">RAD 16</div>
+                    <div class="wheel-box" id="wh-top-right">RAD 14</div>
+                </div>
+
+                <!-- Drehgestell-Zentrum mit DG-Nummer -->
+                <div class="bogie-center">
+                    <div class="bogie-center-label">Drehgestellnummer</div>
+                    <div class="bogie-center-number" id="bogie-nr-display">0283-4</div>
+                </div>
+
+                <!-- Untere Achse -->
+                <div class="wheels-row">
+                    <div class="wheel-box" id="wh-bot-left">RAD 15</div>
+                    <div class="wheel-box" id="wh-bot-right">RAD 13</div>
+                </div>
+            </div>
+
+            <!-- Bemerkung -->
+            <div class="nio-note-box" id="nio-note-box" style="display: none;">
+                <strong>Meldung / Bemerkung:</strong><br>
+                <span id="nio-note-text"></span>
+            </div>
+        </div>
+
+        <button class="btn-overlay-ok" onclick="resetToInput()">OK / ZURÜCK</button>
     </div>
-</div>
-
-<!-- OVERLAY ROT: schon bearbeitet -->
-<div id="overlay-red" class="result-overlay overlay-red">
-    <div class="result-title">schon<br>bearbeitet</div>
-    <div class="result-sub" id="sub-red">Fahrwerk: 0205-1 | Zug: 3202</div>
-    <button class="btn-ok" onclick="resetToInput()">OK</button>
-</div>
-
-<!-- OVERLAY DUNKELGRÜN: bearbeiten -->
-<div id="overlay-green" class="result-overlay overlay-green">
-    <div class="result-title">bearbeiten</div>
-    <div class="result-sub" id="sub-green">Fahrwerk: 0205-1 | Zug: 3202</div>
-    <button class="btn-ok" onclick="resetToInput()">OK</button>
-</div>
-
-<!-- OVERLAY GELB: Nummer nicht vorhanden -->
-<div id="overlay-yellow" class="result-overlay overlay-yellow">
-    <div class="result-title">Nummer nicht<br>vorhanden</div>
-    <div class="result-sub" id="sub-yellow">Eingabe nicht in Stammliste gefunden</div>
-    <button class="btn-ok" onclick="resetToInput()">OK</button>
-</div>
 
 <script>
-    // Eingebettete Stammdaten (335 Fahrwerke der GT8N-2 Flotte)
-    const STAMMDATEN = [{"fz": "3201", "fw": "0213-2", "done": false}, {"fz": "3201", "fw": "0213-4", "done": false}, {"fz": "3202", "fw": "0205-1", "done": false}, {"fz": "3202", "fw": "0205-2", "done": false}, {"fz": "3202", "fw": "0205-4", "done": false}, {"fz": "3203", "fw": "0276-1", "done": false}, {"fz": "3203", "fw": "0276-2", "done": false}, {"fz": "3203", "fw": "0276-4", "done": false}, {"fz": "3204", "fw": "0241-1", "done": false}, {"fz": "3204", "fw": "0241-2", "done": false}, {"fz": "3204", "fw": "0241-4", "done": false}, {"fz": "3205", "fw": "0229-1", "done": false}, {"fz": "3205", "fw": "0229-2", "done": false}, {"fz": "3205", "fw": "0229-4", "done": false}, {"fz": "3206", "fw": "0261-1", "done": false}, {"fz": "3206", "fw": "0261-2", "done": false}, {"fz": "3206", "fw": "0261-4", "done": false}, {"fz": "3207", "fw": "0222-1", "done": false}, {"fz": "3207", "fw": "0222-2", "done": false}, {"fz": "3207", "fw": "0222-4", "done": false}, {"fz": "3208", "fw": "0278-1", "done": false}, {"fz": "3208", "fw": "0278-2", "done": false}, {"fz": "3208", "fw": "0278-4", "done": false}, {"fz": "3209", "fw": "0268-1", "done": false}, {"fz": "3209", "fw": "0268-2", "done": false}, {"fz": "3209", "fw": "0268-4", "done": false}, {"fz": "3210", "fw": "0238-1", "done": false}, {"fz": "3210", "fw": "0238-2", "done": false}, {"fz": "3210", "fw": "0238-4", "done": false}, {"fz": "3211", "fw": "0232-1", "done": false}, {"fz": "3211", "fw": "0232-2", "done": false}, {"fz": "3211", "fw": "0232-4", "done": false}, {"fz": "3212", "fw": "0226-1", "done": true}, {"fz": "3212", "fw": "0226-2", "done": true}, {"fz": "3212", "fw": "0226-4", "done": true}, {"fz": "3213", "fw": "0239-1", "done": true}, {"fz": "3213", "fw": "0239-2", "done": true}, {"fz": "3213", "fw": "0239-4", "done": true}, {"fz": "3214", "fw": "0215-1", "done": true}, {"fz": "3214", "fw": "0215-2", "done": true}, {"fz": "3214", "fw": "0215-4", "done": true}, {"fz": "3215", "fw": "0209-1", "done": false}, {"fz": "3215", "fw": "0209-2", "done": false}, {"fz": "3215", "fw": "0209-4", "done": false}, {"fz": "3216", "fw": "0207-1", "done": false}, {"fz": "3216", "fw": "0207-2", "done": false}, {"fz": "3216", "fw": "0207-4", "done": false}, {"fz": "3217", "fw": "0237-1", "done": false}, {"fz": "3217", "fw": "0237-2", "done": false}, {"fz": "3217", "fw": "0237-4", "done": false}, {"fz": "3218", "fw": "0240-1", "done": true}, {"fz": "3218", "fw": "0240-2", "done": true}, {"fz": "3218", "fw": "0240-4", "done": true}, {"fz": "3219", "fw": "0214-1", "done": false}, {"fz": "3219", "fw": "0214-2", "done": false}, {"fz": "3219", "fw": "0214-4", "done": false}, {"fz": "3220", "fw": "0260-1", "done": false}, {"fz": "3220", "fw": "0260-2", "done": false}, {"fz": "3220", "fw": "0260-4", "done": false}, {"fz": "3221", "fw": "0231-1", "done": false}, {"fz": "3221", "fw": "0231-2", "done": false}, {"fz": "3221", "fw": "0231-4", "done": false}, {"fz": "3222", "fw": "0208-1", "done": false}, {"fz": "3222", "fw": "0208-2", "done": false}, {"fz": "3222", "fw": "0208-4", "done": false}, {"fz": "3223", "fw": "0202-1", "done": false}, {"fz": "3223", "fw": "0202-2", "done": false}, {"fz": "3223", "fw": "0202-4", "done": false}, {"fz": "3224", "fw": "0227-1", "done": false}, {"fz": "3224", "fw": "0227-2", "done": false}, {"fz": "3224", "fw": "0227-4", "done": false}, {"fz": "3225", "fw": "Rollbock", "done": false}, {"fz": "3225", "fw": "Rollbock", "done": false}, {"fz": "3225", "fw": "Rollbock", "done": false}, {"fz": "3225", "fw": "Rollbock", "done": false}, {"fz": "3226", "fw": "0201-1", "done": true}, {"fz": "3226", "fw": "0201-2", "done": true}, {"fz": "3226", "fw": "0201-4", "done": true}, {"fz": "3227", "fw": "0221-1", "done": false}, {"fz": "3227", "fw": "0221-2", "done": false}, {"fz": "3227", "fw": "0221-4", "done": false}, {"fz": "3228", "fw": "0280-1", "done": false}, {"fz": "3228", "fw": "0280-2", "done": false}, {"fz": "3228", "fw": "0280-4", "done": false}, {"fz": "3229", "fw": "0234-1", "done": false}, {"fz": "3229", "fw": "0234-2", "done": false}, {"fz": "3229", "fw": "0234-4", "done": false}, {"fz": "3230", "fw": "0211-1", "done": true}, {"fz": "3230", "fw": "0211-2", "done": true}, {"fz": "3230", "fw": "0211-4", "done": true}, {"fz": "3231", "fw": "0245-1", "done": false}, {"fz": "3231", "fw": "0245-2", "done": false}, {"fz": "3231", "fw": "0245-4", "done": false}, {"fz": "3232", "fw": "0203-1", "done": false}, {"fz": "3232", "fw": "0203-2", "done": false}, {"fz": "3232", "fw": "0203-4", "done": false}, {"fz": "3233", "fw": "0217-1", "done": false}, {"fz": "3233", "fw": "0217-2", "done": false}, {"fz": "3233", "fw": "0217-4", "done": false}, {"fz": "3234", "fw": "0225-1", "done": false}, {"fz": "3234", "fw": "0225-2", "done": false}, {"fz": "3234", "fw": "0225-4", "done": false}, {"fz": "3235", "fw": "0235-1", "done": true}, {"fz": "3235", "fw": "0235-2", "done": true}, {"fz": "3235", "fw": "0235-4", "done": true}, {"fz": "3236", "fw": "0223-1", "done": false}, {"fz": "3236", "fw": "0223-2", "done": false}, {"fz": "3236", "fw": "0223-4", "done": false}, {"fz": "3237", "fw": "0219-1", "done": false}, {"fz": "3237", "fw": "0219-2", "done": false}, {"fz": "3237", "fw": "0219-4", "done": false}, {"fz": "3238", "fw": "0288-1", "done": false}, {"fz": "3238", "fw": "0288-2", "done": false}, {"fz": "3238", "fw": "0288-4", "done": false}, {"fz": "3239", "fw": "0233-1", "done": false}, {"fz": "3239", "fw": "0233-2", "done": false}, {"fz": "3239", "fw": "0233-4", "done": false}, {"fz": "3240", "fw": "0242-1", "done": false}, {"fz": "3240", "fw": "0242-2", "done": false}, {"fz": "3240", "fw": "0242-4", "done": false}, {"fz": "3241", "fw": "0206-1", "done": false}, {"fz": "3241", "fw": "0206-2", "done": false}, {"fz": "3241", "fw": "0206-4", "done": false}, {"fz": "3242", "fw": "0270-1", "done": false}, {"fz": "3242", "fw": "0270-2", "done": false}, {"fz": "3242", "fw": "0270-4", "done": false}, {"fz": "3243", "fw": "0281-1", "done": false}, {"fz": "3243", "fw": "0281-2", "done": false}, {"fz": "3243", "fw": "0281-4", "done": false}, {"fz": "3244", "fw": "0282-1", "done": false}, {"fz": "3244", "fw": "0282-2", "done": false}, {"fz": "3244", "fw": "0282-4", "done": false}, {"fz": "3245", "fw": "0283-1", "done": true}, {"fz": "3245", "fw": "0283-2", "done": true}, {"fz": "3245", "fw": "0283-4", "done": true}, {"fz": "3246", "fw": "0284-1", "done": false}, {"fz": "3246", "fw": "0284-2", "done": false}, {"fz": "3246", "fw": "0284-4", "done": false}, {"fz": "3247", "fw": "0285-1", "done": false}, {"fz": "3247", "fw": "0285-2", "done": false}, {"fz": "3247", "fw": "0285-4", "done": false}, {"fz": "3248", "fw": "0286-1", "done": false}, {"fz": "3248", "fw": "0286-2", "done": false}, {"fz": "3248", "fw": "0286-4", "done": false}, {"fz": "3249", "fw": "0287-1", "done": false}, {"fz": "3249", "fw": "0287-2", "done": false}, {"fz": "3249", "fw": "0287-4", "done": false}, {"fz": "3401", "fw": "0246-1", "done": true}, {"fz": "3401", "fw": "0246-2", "done": true}, {"fz": "3401", "fw": "0246-4", "done": true}, {"fz": "3402", "fw": "0255-1", "done": false}, {"fz": "3402", "fw": "0255-2", "done": false}, {"fz": "3402", "fw": "0255-4", "done": false}, {"fz": "3403", "fw": "0265-1", "done": false}, {"fz": "3403", "fw": "0265-2", "done": false}, {"fz": "3403", "fw": "0265-4", "done": false}, {"fz": "3404", "fw": "0271-1", "done": false}, {"fz": "3404", "fw": "0271-2", "done": false}, {"fz": "3404", "fw": "0271-4", "done": false}, {"fz": "3405", "fw": "0257-1", "done": false}, {"fz": "3405", "fw": "0257-2", "done": false}, {"fz": "3405", "fw": "0257-4", "done": false}, {"fz": "3406", "fw": "0272-1", "done": false}, {"fz": "3406", "fw": "0272-2", "done": false}, {"fz": "3406", "fw": "0272-4", "done": false}, {"fz": "3407", "fw": "0228-1", "done": false}, {"fz": "3407", "fw": "0228-2", "done": false}, {"fz": "3407", "fw": "0228-4", "done": false}, {"fz": "3408", "fw": "0244-1", "done": false}, {"fz": "3408", "fw": "0244-2", "done": false}, {"fz": "3408", "fw": "0244-4", "done": false}, {"fz": "3409", "fw": "0256-1", "done": false}, {"fz": "3409", "fw": "0256-2", "done": false}, {"fz": "3409", "fw": "0256-4", "done": false}, {"fz": "3410", "fw": "0254-1", "done": true}, {"fz": "3410", "fw": "0254-2", "done": true}, {"fz": "3410", "fw": "0254-4", "done": true}, {"fz": "3411", "fw": "0269-1", "done": false}, {"fz": "3411", "fw": "0269-2", "done": false}, {"fz": "3411", "fw": "0269-4", "done": false}, {"fz": "3412", "fw": "0224-1", "done": false}, {"fz": "3412", "fw": "0224-2", "done": false}, {"fz": "3412", "fw": "0224-4", "done": false}, {"fz": "3413", "fw": "0216-1", "done": false}, {"fz": "3413", "fw": "0216-2", "done": false}, {"fz": "3413", "fw": "0216-4", "done": false}, {"fz": "3414", "fw": "0264-1", "done": true}, {"fz": "3414", "fw": "0264-2", "done": true}, {"fz": "3414", "fw": "0264-4", "done": true}, {"fz": "3415", "fw": "0274-1", "done": false}, {"fz": "3415", "fw": "0274-2", "done": false}, {"fz": "3415", "fw": "0274-4", "done": false}, {"fz": "3416", "fw": "0218-1", "done": false}, {"fz": "3416", "fw": "0218-2", "done": false}, {"fz": "3416", "fw": "0218-4", "done": false}, {"fz": "3417", "fw": "0259-1", "done": true}, {"fz": "3417", "fw": "0259-2", "done": true}, {"fz": "3417", "fw": "0259-4", "done": true}, {"fz": "3418", "fw": "0220-1", "done": true}, {"fz": "3418", "fw": "0220-2", "done": true}, {"fz": "3418", "fw": "0220-4", "done": true}, {"fz": "3419", "fw": "0263-1", "done": true}, {"fz": "3419", "fw": "0263-2", "done": true}, {"fz": "3419", "fw": "0263-4", "done": true}, {"fz": "3420", "fw": "0262-1", "done": true}, {"fz": "3420", "fw": "0262-2", "done": true}, {"fz": "3420", "fw": "0262-4", "done": true}, {"fz": "3421", "fw": "0266-1", "done": false}, {"fz": "3421", "fw": "0266-2", "done": false}, {"fz": "3421", "fw": "0266-4", "done": false}, {"fz": "3422", "fw": "0230-1", "done": false}, {"fz": "3422", "fw": "0230-2", "done": false}, {"fz": "3422", "fw": "0230-4", "done": false}, {"fz": "3423", "fw": "0248-1", "done": false}, {"fz": "3423", "fw": "0248-2", "done": false}, {"fz": "3423", "fw": "0248-4", "done": false}, {"fz": "3424", "fw": "0258-1", "done": false}, {"fz": "3424", "fw": "0258-2", "done": false}, {"fz": "3424", "fw": "0258-4", "done": false}, {"fz": "3425", "fw": "0253-1", "done": false}, {"fz": "3425", "fw": "0253-2", "done": false}, {"fz": "3425", "fw": "0253-4", "done": false}, {"fz": "3426", "fw": "0267-1", "done": true}, {"fz": "3426", "fw": "0267-2", "done": true}, {"fz": "3426", "fw": "0267-4", "done": true}, {"fz": "3427", "fw": "0277-1", "done": true}, {"fz": "3427", "fw": "0277-2", "done": true}, {"fz": "3427", "fw": "0277-4", "done": true}, {"fz": "3428", "fw": "0236-1", "done": true}, {"fz": "3428", "fw": "0236-2", "done": true}, {"fz": "3428", "fw": "0236-4", "done": true}, {"fz": "3429", "fw": "0279-1", "done": false}, {"fz": "3429", "fw": "0279-2", "done": false}, {"fz": "3429", "fw": "0279-4", "done": false}, {"fz": "3430", "fw": "0252-1", "done": false}, {"fz": "3430", "fw": "0252-2", "done": false}, {"fz": "3430", "fw": "0252-4", "done": false}, {"fz": "3431", "fw": "0251-1", "done": false}, {"fz": "3431", "fw": "0251-2", "done": false}, {"fz": "3431", "fw": "0251-4", "done": false}, {"fz": "3432", "fw": "0250-1", "done": false}, {"fz": "3432", "fw": "0250-2", "done": false}, {"fz": "3432", "fw": "0250-4", "done": false}, {"fz": "3433", "fw": "0275-1", "done": false}, {"fz": "3433", "fw": "0275-2", "done": false}, {"fz": "3433", "fw": "0275-4", "done": false}, {"fz": "3434", "fw": "0273-1", "done": false}, {"fz": "3434", "fw": "0273-2", "done": false}, {"fz": "3434", "fw": "0273-4", "done": false}, {"fz": "3435", "fw": "0249-1", "done": true}, {"fz": "3435", "fw": "0249-2", "done": true}, {"fz": "3435", "fw": "0249-4", "done": true}];
-
+    const STAMMDATEN = [{"fz": "3201", "fw": "0213-2", "status": "open", "nio_wheels": [], "note": ""}, {"fz": "3201", "fw": "0213-4", "status": "open", "nio_wheels": [], "note": ""}, {"fz": "3202", "fw": "0205-1", "status": "open", "nio_wheels": [], "note": ""}, {"fz": "3202", "fw": "0205-2", "status": "open", "nio_wheels": [], "note": ""}, {"fz": "3202", "fw": "0205-4", "status": "open", "nio_wheels": [], "note": ""}, {"fz": "3203", "fw": "0276-1", "status": "open", "nio_wheels": [], "note": ""}, {"fz": "3203", "fw": "0276-2", "status": "open", "nio_wheels": [], "note": ""}, {"fz": "3203", "fw": "0276-4", "status": "open", "nio_wheels": [], "note": ""}, {"fz": "3204", "fw": "0241-1", "status": "open", "nio_wheels": [], "note": ""}, {"fz": "3204", "fw": "0241-2", "status": "open", "nio_wheels": [], "note": ""}, {"fz": "3204", "fw": "0241-4", "status": "open", "nio_wheels": [], "note": ""}, {"fz": "3205", "fw": "0229-1", "status": "open", "nio_wheels": [], "note": ""}, {"fz": "3205", "fw": "0229-2", "status": "open", "nio_wheels": [], "note": ""}, {"fz": "3205", "fw": "0229-4", "status": "open", "nio_wheels": [], "note": ""}, {"fz": "3206", "fw": "0261-1", "status": "open", "nio_wheels": [], "note": ""}, {"fz": "3206", "fw": "0261-2", "status": "open", "nio_wheels": [], "note": ""}, {"fz": "3206", "fw": "0261-4", "status": "open", "nio_wheels": [], "note": ""}, {"fz": "3207", "fw": "0222-1", "status": "open", "nio_wheels": [], "note": ""}, {"fz": "3207", "fw": "0222-2", "status": "open", "nio_wheels": [], "note": ""}, {"fz": "3207", "fw": "0222-4", "status": "open", "nio_wheels": [], "note": ""}, {"fz": "3208", "fw": "0278-1", "status": "open", "nio_wheels": [], "note": ""}, {"fz": "3208", "fw": "0278-2", "status": "open", "nio_wheels": [], "note": ""}, {"fz": "3208", "fw": "0278-4", "status": "open", "nio_wheels": [], "note": ""}, {"fz": "3209", "fw": "0268-1", "status": "open", "nio_wheels": [], "note": ""}, {"fz": "3209", "fw": "0268-2", "status": "open", "nio_wheels": [], "note": ""}, {"fz": "3209", "fw": "0268-4", "status": "open", "nio_wheels": [], "note": ""}, {"fz": "3210", "fw": "0238-1", "status": "open", "nio_wheels": [], "note": ""}, {"fz": "3210", "fw": "0238-2", "status": "open", "nio_wheels": [], "note": ""}, {"fz": "3210", "fw": "0238-4", "status": "open", "nio_wheels": [], "note": ""}, {"fz": "3211", "fw": "0232-1", "status": "open", "nio_wheels": [], "note": ""}, {"fz": "3211", "fw": "0232-2", "status": "open", "nio_wheels": [], "note": ""}, {"fz": "3211", "fw": "0232-4", "status": "open", "nio_wheels": [], "note": ""}, {"fz": "3212", "fw": "0226-1", "status": "done", "nio_wheels": [], "note": ""}, {"fz": "3212", "fw": "0226-2", "status": "done", "nio_wheels": [], "note": ""}, {"fz": "3212", "fw": "0226-4", "status": "done", "nio_wheels": [], "note": ""}, {"fz": "3213", "fw": "0239-1", "status": "done", "nio_wheels": [], "note": ""}, {"fz": "3213", "fw": "0239-2", "status": "done", "nio_wheels": [], "note": ""}, {"fz": "3213", "fw": "0239-4", "status": "done", "nio_wheels": [], "note": ""}, {"fz": "3214", "fw": "0215-1", "status": "done", "nio_wheels": [], "note": ""}, {"fz": "3214", "fw": "0215-2", "status": "done", "nio_wheels": [], "note": ""}, {"fz": "3214", "fw": "0215-4", "status": "done", "nio_wheels": [], "note": ""}, {"fz": "3215", "fw": "0209-1", "status": "open", "nio_wheels": [], "note": ""}, {"fz": "3215", "fw": "0209-2", "status": "open", "nio_wheels": [], "note": ""}, {"fz": "3215", "fw": "0209-4", "status": "open", "nio_wheels": [], "note": ""}, {"fz": "3216", "fw": "0207-1", "status": "open", "nio_wheels": [], "note": ""}, {"fz": "3216", "fw": "0207-2", "status": "open", "nio_wheels": [], "note": ""}, {"fz": "3216", "fw": "0207-4", "status": "open", "nio_wheels": [], "note": ""}, {"fz": "3217", "fw": "0237-1", "status": "open", "nio_wheels": [], "note": ""}, {"fz": "3217", "fw": "0237-2", "status": "open", "nio_wheels": [], "note": ""}, {"fz": "3217", "fw": "0237-4", "status": "open", "nio_wheels": [], "note": ""}, {"fz": "3218", "fw": "0240-1", "status": "done", "nio_wheels": [], "note": ""}, {"fz": "3218", "fw": "0240-2", "status": "done", "nio_wheels": [], "note": ""}, {"fz": "3218", "fw": "0240-4", "status": "done", "nio_wheels": [], "note": ""}, {"fz": "3219", "fw": "0214-1", "status": "open", "nio_wheels": [], "note": ""}, {"fz": "3219", "fw": "0214-2", "status": "open", "nio_wheels": [], "note": ""}, {"fz": "3219", "fw": "0214-4", "status": "open", "nio_wheels": [], "note": ""}, {"fz": "3220", "fw": "0260-1", "status": "open", "nio_wheels": [], "note": ""}, {"fz": "3220", "fw": "0260-2", "status": "open", "nio_wheels": [], "note": ""}, {"fz": "3220", "fw": "0260-4", "status": "open", "nio_wheels": [], "note": ""}, {"fz": "3221", "fw": "0231-1", "status": "open", "nio_wheels": [], "note": ""}, {"fz": "3221", "fw": "0231-2", "status": "open", "nio_wheels": [], "note": ""}, {"fz": "3221", "fw": "0231-4", "status": "open", "nio_wheels": [], "note": ""}, {"fz": "3222", "fw": "0208-1", "status": "open", "nio_wheels": [], "note": ""}, {"fz": "3222", "fw": "0208-2", "status": "open", "nio_wheels": [], "note": ""}, {"fz": "3222", "fw": "0208-4", "status": "open", "nio_wheels": [], "note": ""}, {"fz": "3223", "fw": "0202-1", "status": "open", "nio_wheels": [], "note": ""}, {"fz": "3223", "fw": "0202-2", "status": "open", "nio_wheels": [], "note": ""}, {"fz": "3223", "fw": "0202-4", "status": "open", "nio_wheels": [], "note": ""}, {"fz": "3224", "fw": "0227-1", "status": "open", "nio_wheels": [], "note": ""}, {"fz": "3224", "fw": "0227-2", "status": "open", "nio_wheels": [], "note": ""}, {"fz": "3224", "fw": "0227-4", "status": "open", "nio_wheels": [], "note": ""}, {"fz": "3225", "fw": "Rollbock", "status": "open", "nio_wheels": [], "note": ""}, {"fz": "3225", "fw": "Rollbock", "status": "open", "nio_wheels": [], "note": ""}, {"fz": "3225", "fw": "Rollbock", "status": "open", "nio_wheels": [], "note": ""}, {"fz": "3225", "fw": "Rollbock", "status": "open", "nio_wheels": [], "note": ""}, {"fz": "3226", "fw": "0201-1", "status": "done", "nio_wheels": [], "note": ""}, {"fz": "3226", "fw": "0201-2", "status": "done", "nio_wheels": [], "note": ""}, {"fz": "3226", "fw": "0201-4", "status": "done", "nio_wheels": [], "note": ""}, {"fz": "3227", "fw": "0221-1", "status": "open", "nio_wheels": [], "note": ""}, {"fz": "3227", "fw": "0221-2", "status": "open", "nio_wheels": [], "note": ""}, {"fz": "3227", "fw": "0221-4", "status": "open", "nio_wheels": [], "note": ""}, {"fz": "3228", "fw": "0280-1", "status": "open", "nio_wheels": [], "note": ""}, {"fz": "3228", "fw": "0280-2", "status": "open", "nio_wheels": [], "note": ""}, {"fz": "3228", "fw": "0280-4", "status": "open", "nio_wheels": [], "note": ""}, {"fz": "3229", "fw": "0234-1", "status": "open", "nio_wheels": [], "note": ""}, {"fz": "3229", "fw": "0234-2", "status": "open", "nio_wheels": [], "note": ""}, {"fz": "3229", "fw": "0234-4", "status": "open", "nio_wheels": [], "note": ""}, {"fz": "3230", "fw": "0211-1", "status": "done", "nio_wheels": [], "note": ""}, {"fz": "3230", "fw": "0211-2", "status": "done", "nio_wheels": [], "note": ""}, {"fz": "3230", "fw": "0211-4", "status": "done", "nio_wheels": [], "note": ""}, {"fz": "3231", "fw": "0245-1", "status": "open", "nio_wheels": [], "note": ""}, {"fz": "3231", "fw": "0245-2", "status": "open", "nio_wheels": [], "note": ""}, {"fz": "3231", "fw": "0245-4", "status": "open", "nio_wheels": [], "note": ""}, {"fz": "3232", "fw": "0203-1", "status": "open", "nio_wheels": [], "note": ""}, {"fz": "3232", "fw": "0203-2", "status": "open", "nio_wheels": [], "note": ""}, {"fz": "3232", "fw": "0203-4", "status": "open", "nio_wheels": [], "note": ""}, {"fz": "3233", "fw": "0217-1", "status": "open", "nio_wheels": [], "note": ""}, {"fz": "3233", "fw": "0217-2", "status": "open", "nio_wheels": [], "note": ""}, {"fz": "3233", "fw": "0217-4", "status": "open", "nio_wheels": [], "note": ""}, {"fz": "3234", "fw": "0225-1", "status": "open", "nio_wheels": [], "note": ""}, {"fz": "3234", "fw": "0225-2", "status": "open", "nio_wheels": [], "note": ""}, {"fz": "3234", "fw": "0225-4", "status": "open", "nio_wheels": [], "note": ""}, {"fz": "3235", "fw": "0235-1", "status": "done", "nio_wheels": [], "note": ""}, {"fz": "3235", "fw": "0235-2", "status": "done", "nio_wheels": [], "note": ""}, {"fz": "3235", "fw": "0235-4", "status": "done", "nio_wheels": [], "note": ""}, {"fz": "3236", "fw": "0223-1", "status": "open", "nio_wheels": [], "note": ""}, {"fz": "3236", "fw": "0223-2", "status": "open", "nio_wheels": [], "note": ""}, {"fz": "3236", "fw": "0223-4", "status": "open", "nio_wheels": [], "note": ""}, {"fz": "3237", "fw": "0219-1", "status": "open", "nio_wheels": [], "note": ""}, {"fz": "3237", "fw": "0219-2", "status": "open", "nio_wheels": [], "note": ""}, {"fz": "3237", "fw": "0219-4", "status": "open", "nio_wheels": [], "note": ""}, {"fz": "3238", "fw": "0288-1", "status": "open", "nio_wheels": [], "note": ""}, {"fz": "3238", "fw": "0288-2", "status": "open", "nio_wheels": [], "note": ""}, {"fz": "3238", "fw": "0288-4", "status": "open", "nio_wheels": [], "note": ""}, {"fz": "3239", "fw": "0233-1", "status": "open", "nio_wheels": [], "note": ""}, {"fz": "3239", "fw": "0233-2", "status": "open", "nio_wheels": [], "note": ""}, {"fz": "3239", "fw": "0233-4", "status": "open", "nio_wheels": [], "note": ""}, {"fz": "3240", "fw": "0242-1", "status": "open", "nio_wheels": [], "note": ""}, {"fz": "3240", "fw": "0242-2", "status": "open", "nio_wheels": [], "note": ""}, {"fz": "3240", "fw": "0242-4", "status": "open", "nio_wheels": [], "note": ""}, {"fz": "3241", "fw": "0206-1", "status": "open", "nio_wheels": [], "note": ""}, {"fz": "3241", "fw": "0206-2", "status": "open", "nio_wheels": [], "note": ""}, {"fz": "3241", "fw": "0206-4", "status": "open", "nio_wheels": [], "note": ""}, {"fz": "3242", "fw": "0270-1", "status": "open", "nio_wheels": [], "note": ""}, {"fz": "3242", "fw": "0270-2", "status": "open", "nio_wheels": [], "note": ""}, {"fz": "3242", "fw": "0270-4", "status": "open", "nio_wheels": [], "note": ""}, {"fz": "3243", "fw": "0281-1", "status": "open", "nio_wheels": [], "note": ""}, {"fz": "3243", "fw": "0281-2", "status": "open", "nio_wheels": [], "note": ""}, {"fz": "3243", "fw": "0281-4", "status": "open", "nio_wheels": [], "note": ""}, {"fz": "3244", "fw": "0282-1", "status": "open", "nio_wheels": [], "note": ""}, {"fz": "3244", "fw": "0282-2", "status": "open", "nio_wheels": [], "note": ""}, {"fz": "3244", "fw": "0282-4", "status": "open", "nio_wheels": [], "note": ""}, {"fz": "3245", "fw": "0283-1", "status": "done", "nio_wheels": [], "note": ""}, {"fz": "3245", "fw": "0283-2", "status": "done", "nio_wheels": [], "note": ""}, {"fz": "3245", "fw": "0283-4", "status": "nio", "nio_wheels": ["Rad 16"], "note": "Schleifkontakt konnte nicht rausgeschraubt werden"}, {"fz": "3246", "fw": "0284-1", "status": "open", "nio_wheels": [], "note": ""}, {"fz": "3246", "fw": "0284-2", "status": "open", "nio_wheels": [], "note": ""}, {"fz": "3246", "fw": "0284-4", "status": "open", "nio_wheels": [], "note": ""}, {"fz": "3247", "fw": "0285-1", "status": "open", "nio_wheels": [], "note": ""}, {"fz": "3247", "fw": "0285-2", "status": "open", "nio_wheels": [], "note": ""}, {"fz": "3247", "fw": "0285-4", "status": "open", "nio_wheels": [], "note": ""}, {"fz": "3248", "fw": "0286-1", "status": "open", "nio_wheels": [], "note": ""}, {"fz": "3248", "fw": "0286-2", "status": "open", "nio_wheels": [], "note": ""}, {"fz": "3248", "fw": "0286-4", "status": "open", "nio_wheels": [], "note": ""}, {"fz": "3249", "fw": "0287-1", "status": "open", "nio_wheels": [], "note": ""}, {"fz": "3249", "fw": "0287-2", "status": "open", "nio_wheels": [], "note": ""}, {"fz": "3249", "fw": "0287-4", "status": "open", "nio_wheels": [], "note": ""}, {"fz": "3401", "fw": "0246-1", "status": "done", "nio_wheels": [], "note": ""}, {"fz": "3401", "fw": "0246-2", "status": "done", "nio_wheels": [], "note": ""}, {"fz": "3401", "fw": "0246-4", "status": "done", "nio_wheels": [], "note": ""}, {"fz": "3402", "fw": "0255-1", "status": "open", "nio_wheels": [], "note": ""}, {"fz": "3402", "fw": "0255-2", "status": "open", "nio_wheels": [], "note": ""}, {"fz": "3402", "fw": "0255-4", "status": "open", "nio_wheels": [], "note": ""}, {"fz": "3403", "fw": "0265-1", "status": "open", "nio_wheels": [], "note": ""}, {"fz": "3403", "fw": "0265-2", "status": "open", "nio_wheels": [], "note": ""}, {"fz": "3403", "fw": "0265-4", "status": "open", "nio_wheels": [], "note": ""}, {"fz": "3404", "fw": "0271-1", "status": "open", "nio_wheels": [], "note": ""}, {"fz": "3404", "fw": "0271-2", "status": "open", "nio_wheels": [], "note": ""}, {"fz": "3404", "fw": "0271-4", "status": "open", "nio_wheels": [], "note": ""}, {"fz": "3405", "fw": "0257-1", "status": "open", "nio_wheels": [], "note": ""}, {"fz": "3405", "fw": "0257-2", "status": "open", "nio_wheels": [], "note": ""}, {"fz": "3405", "fw": "0257-4", "status": "open", "nio_wheels": [], "note": ""}, {"fz": "3406", "fw": "0272-1", "status": "open", "nio_wheels": [], "note": ""}, {"fz": "3406", "fw": "0272-2", "status": "open", "nio_wheels": [], "note": ""}, {"fz": "3406", "fw": "0272-4", "status": "open", "nio_wheels": [], "note": ""}, {"fz": "3407", "fw": "0228-1", "status": "open", "nio_wheels": [], "note": ""}, {"fz": "3407", "fw": "0228-2", "status": "open", "nio_wheels": [], "note": ""}, {"fz": "3407", "fw": "0228-4", "status": "open", "nio_wheels": [], "note": ""}, {"fz": "3408", "fw": "0244-1", "status": "open", "nio_wheels": [], "note": ""}, {"fz": "3408", "fw": "0244-2", "status": "open", "nio_wheels": [], "note": ""}, {"fz": "3408", "fw": "0244-4", "status": "open", "nio_wheels": [], "note": ""}, {"fz": "3409", "fw": "0256-1", "status": "open", "nio_wheels": [], "note": ""}, {"fz": "3409", "fw": "0256-2", "status": "open", "nio_wheels": [], "note": ""}, {"fz": "3409", "fw": "0256-4", "status": "open", "nio_wheels": [], "note": ""}, {"fz": "3410", "fw": "0254-1", "status": "done", "nio_wheels": [], "note": ""}, {"fz": "3410", "fw": "0254-2", "status": "done", "nio_wheels": [], "note": ""}, {"fz": "3410", "fw": "0254-4", "status": "done", "nio_wheels": [], "note": ""}, {"fz": "3411", "fw": "0269-1", "status": "open", "nio_wheels": [], "note": ""}, {"fz": "3411", "fw": "0269-2", "status": "open", "nio_wheels": [], "note": ""}, {"fz": "3411", "fw": "0269-4", "status": "open", "nio_wheels": [], "note": ""}, {"fz": "3412", "fw": "0224-1", "status": "open", "nio_wheels": [], "note": ""}, {"fz": "3412", "fw": "0224-2", "status": "open", "nio_wheels": [], "note": ""}, {"fz": "3412", "fw": "0224-4", "status": "open", "nio_wheels": [], "note": ""}, {"fz": "3413", "fw": "0216-1", "status": "open", "nio_wheels": [], "note": ""}, {"fz": "3413", "fw": "0216-2", "status": "open", "nio_wheels": [], "note": ""}, {"fz": "3413", "fw": "0216-4", "status": "open", "nio_wheels": [], "note": ""}, {"fz": "3414", "fw": "0264-1", "status": "done", "nio_wheels": [], "note": ""}, {"fz": "3414", "fw": "0264-2", "status": "done", "nio_wheels": [], "note": ""}, {"fz": "3414", "fw": "0264-4", "status": "done", "nio_wheels": [], "note": ""}, {"fz": "3415", "fw": "0274-1", "status": "open", "nio_wheels": [], "note": ""}, {"fz": "3415", "fw": "0274-2", "status": "open", "nio_wheels": [], "note": ""}, {"fz": "3415", "fw": "0274-4", "status": "open", "nio_wheels": [], "note": ""}, {"fz": "3416", "fw": "0218-1", "status": "open", "nio_wheels": [], "note": ""}, {"fz": "3416", "fw": "0218-2", "status": "open", "nio_wheels": [], "note": ""}, {"fz": "3416", "fw": "0218-4", "status": "open", "nio_wheels": [], "note": ""}, {"fz": "3417", "fw": "0259-1", "status": "done", "nio_wheels": [], "note": ""}, {"fz": "3417", "fw": "0259-2", "status": "done", "nio_wheels": [], "note": ""}, {"fz": "3417", "fw": "0259-4", "status": "done", "nio_wheels": [], "note": ""}, {"fz": "3418", "fw": "0220-1", "status": "done", "nio_wheels": [], "note": ""}, {"fz": "3418", "fw": "0220-2", "status": "done", "nio_wheels": [], "note": ""}, {"fz": "3418", "fw": "0220-4", "status": "done", "nio_wheels": [], "note": ""}, {"fz": "3419", "fw": "0263-1", "status": "done", "nio_wheels": [], "note": ""}, {"fz": "3419", "fw": "0263-2", "status": "done", "nio_wheels": [], "note": ""}, {"fz": "3419", "fw": "0263-4", "status": "done", "nio_wheels": [], "note": ""}, {"fz": "3420", "fw": "0262-1", "status": "done", "nio_wheels": [], "note": ""}, {"fz": "3420", "fw": "0262-2", "status": "done", "nio_wheels": [], "note": ""}, {"fz": "3420", "fw": "0262-4", "status": "done", "nio_wheels": [], "note": ""}, {"fz": "3421", "fw": "0266-1", "status": "open", "nio_wheels": [], "note": ""}, {"fz": "3421", "fw": "0266-2", "status": "open", "nio_wheels": [], "note": ""}, {"fz": "3421", "fw": "0266-4", "status": "open", "nio_wheels": [], "note": ""}, {"fz": "3422", "fw": "0230-1", "status": "open", "nio_wheels": [], "note": ""}, {"fz": "3422", "fw": "0230-2", "status": "open", "nio_wheels": [], "note": ""}, {"fz": "3422", "fw": "0230-4", "status": "open", "nio_wheels": [], "note": ""}, {"fz": "3423", "fw": "0248-1", "status": "open", "nio_wheels": [], "note": ""}, {"fz": "3423", "fw": "0248-2", "status": "open", "nio_wheels": [], "note": ""}, {"fz": "3423", "fw": "0248-4", "status": "open", "nio_wheels": [], "note": ""}, {"fz": "3424", "fw": "0258-1", "status": "open", "nio_wheels": [], "note": ""}, {"fz": "3424", "fw": "0258-2", "status": "open", "nio_wheels": [], "note": ""}, {"fz": "3424", "fw": "0258-4", "status": "open", "nio_wheels": [], "note": ""}, {"fz": "3425", "fw": "0253-1", "status": "open", "nio_wheels": [], "note": ""}, {"fz": "3425", "fw": "0253-2", "status": "open", "nio_wheels": [], "note": ""}, {"fz": "3425", "fw": "0253-4", "status": "open", "nio_wheels": [], "note": ""}, {"fz": "3426", "fw": "0267-1", "status": "done", "nio_wheels": [], "note": ""}, {"fz": "3426", "fw": "0267-2", "status": "done", "nio_wheels": [], "note": ""}, {"fz": "3426", "fw": "0267-4", "status": "done", "nio_wheels": [], "note": ""}, {"fz": "3427", "fw": "0277-1", "status": "done", "nio_wheels": [], "note": ""}, {"fz": "3427", "fw": "0277-2", "status": "done", "nio_wheels": [], "note": ""}, {"fz": "3427", "fw": "0277-4", "status": "done", "nio_wheels": [], "note": ""}, {"fz": "3428", "fw": "0236-1", "status": "done", "nio_wheels": [], "note": ""}, {"fz": "3428", "fw": "0236-2", "status": "done", "nio_wheels": [], "note": ""}, {"fz": "3428", "fw": "0236-4", "status": "done", "nio_wheels": [], "note": ""}, {"fz": "3429", "fw": "0279-1", "status": "open", "nio_wheels": [], "note": ""}, {"fz": "3429", "fw": "0279-2", "status": "open", "nio_wheels": [], "note": ""}, {"fz": "3429", "fw": "0279-4", "status": "open", "nio_wheels": [], "note": ""}, {"fz": "3430", "fw": "0252-1", "status": "open", "nio_wheels": [], "note": ""}, {"fz": "3430", "fw": "0252-2", "status": "open", "nio_wheels": [], "note": ""}, {"fz": "3430", "fw": "0252-4", "status": "open", "nio_wheels": [], "note": ""}, {"fz": "3431", "fw": "0251-1", "status": "open", "nio_wheels": [], "note": ""}, {"fz": "3431", "fw": "0251-2", "status": "open", "nio_wheels": [], "note": ""}, {"fz": "3431", "fw": "0251-4", "status": "open", "nio_wheels": [], "note": ""}, {"fz": "3432", "fw": "0250-1", "status": "open", "nio_wheels": [], "note": ""}, {"fz": "3432", "fw": "0250-2", "status": "open", "nio_wheels": [], "note": ""}, {"fz": "3432", "fw": "0250-4", "status": "open", "nio_wheels": [], "note": ""}, {"fz": "3433", "fw": "0275-1", "status": "open", "nio_wheels": [], "note": ""}, {"fz": "3433", "fw": "0275-2", "status": "open", "nio_wheels": [], "note": ""}, {"fz": "3433", "fw": "0275-4", "status": "open", "nio_wheels": [], "note": ""}, {"fz": "3434", "fw": "0273-1", "status": "open", "nio_wheels": [], "note": ""}, {"fz": "3434", "fw": "0273-2", "status": "open", "nio_wheels": [], "note": ""}, {"fz": "3434", "fw": "0273-4", "status": "open", "nio_wheels": [], "note": ""}, {"fz": "3435", "fw": "0249-1", "status": "done", "nio_wheels": [], "note": ""}, {"fz": "3435", "fw": "0249-2", "status": "done", "nio_wheels": [], "note": ""}, {"fz": "3435", "fw": "0249-4", "status": "done", "nio_wheels": [], "note": ""}];
     const inputField = document.getElementById('dg-input');
 
-    // Aktualisiere Statistik
+    // Statistik
     function updateStats() {
         const total = STAMMDATEN.length;
-        const done = STAMMDATEN.filter(d => d.done).length;
-        const open = total - done;
+        const done = STAMMDATEN.filter(d => d.status === 'done').length;
+        const nio = STAMMDATEN.filter(d => d.status === 'nio').length;
+        const open = STAMMDATEN.filter(d => d.status === 'open').length;
 
         document.getElementById('stat-total').innerText = total;
         document.getElementById('stat-done').innerText = done;
+        document.getElementById('stat-nio').innerText = nio;
         document.getElementById('stat-open').innerText = open;
     }
     updateStats();
 
-    // Tastendruck über die Buttons
+    // Tastaturfunktionen
     function pressKey(key) {
         inputField.value += key;
     }
@@ -447,13 +536,12 @@
         inputField.value = '';
     }
 
-    // Tastaturunterstützung (auch wenn das Feld readonly ist, z. B. am PC/Laptop)
+    // Physische Tastatur (PC / Laptop)
     window.addEventListener('keydown', function(e) {
-        // Wenn ein Vollbild-Overlay offen ist: Enter oder Leertaste schließt es
-        const redVisible = document.getElementById('overlay-red').style.display === 'flex';
-        const greenVisible = document.getElementById('overlay-green').style.display === 'flex';
-        const yellowVisible = document.getElementById('overlay-yellow').style.display === 'flex';
-        if (redVisible || greenVisible || yellowVisible) {
+        const overlays = ['overlay-red', 'overlay-green', 'overlay-yellow', 'overlay-nio'];
+        const isOverlayOpen = overlays.some(id => document.getElementById(id).style.display === 'flex');
+
+        if (isOverlayOpen) {
             if (e.key === 'Enter' || e.key === ' ' || e.key === 'Escape') {
                 e.preventDefault();
                 resetToInput();
@@ -477,20 +565,51 @@
         }
     });
 
-    // Bereinigung für Fehlertoleranz beim Suchen
     function normalize(str) {
         if (!str) return '';
         return String(str).trim().toLowerCase().replace(/[\s\-_]/g, '');
     }
 
-    // Status Prüfung
+    // Rad-Layout Ermittlung nach Fahrwerk / Wagen
+    function getBogieLayout(fwStr) {
+        // Standard GT8N-2 Zuordnung
+        // Endung -1 = Wagen A (Räder 1, 2 vorn; 3, 4 hinten)
+        // Endung -2 = Wagen C (Räder 5, 6 vorn; 7, 8 hinten)
+        // Endung -4 = Wagen B (Räder 13, 14 vorn; 15, 16 hinten)
+        if (fwStr.endsWith('-1')) {
+            return {
+                car: 'A',
+                topLeft: 'RAD 4',
+                topRight: 'RAD 2',
+                botLeft: 'RAD 3',
+                botRight: 'RAD 1'
+            };
+        } else if (fwStr.endsWith('-2')) {
+            return {
+                car: 'C',
+                topLeft: 'RAD 8',
+                topRight: 'RAD 6',
+                botLeft: 'RAD 7',
+                botRight: 'RAD 5'
+            };
+        } else {
+            // -4 oder Standard Wagen B
+            return {
+                car: 'B',
+                topLeft: 'RAD 16',
+                topRight: 'RAD 14',
+                botLeft: 'RAD 15',
+                botRight: 'RAD 13'
+            };
+        }
+    }
+
     function checkDrehgestell() {
         const rawVal = inputField.value.trim();
         if (!rawVal) return;
 
         const normVal = normalize(rawVal);
 
-        // Finde Treffer (exakter Abgleich oder normalisiert ohne Bindestrich)
         const match = STAMMDATEN.find(item => {
             const rawFw = item.fw.trim().toLowerCase();
             const normFw = normalize(item.fw);
@@ -498,7 +617,6 @@
         });
 
         if (!match) {
-            // Nummer nicht vorhanden
             document.getElementById('sub-yellow').innerHTML = `Eingegeben: <strong>${escapeHtml(rawVal)}</strong><br>In Stammliste nicht vorhanden`;
             showOverlay('overlay-yellow');
             return;
@@ -506,14 +624,58 @@
 
         const detailText = `Fahrwerk: <strong>${escapeHtml(match.fw)}</strong> &nbsp;|&nbsp; Zug: <strong>${escapeHtml(match.fz)}</strong>`;
 
-        if (match.done) {
-            // Roter Bildschirm: schon bearbeitet (schwarzer Text)
+        if (match.status === 'nio') {
+            // Schema-Ansicht für n.i.O.
+            const layout = getBogieLayout(match.fw);
+
+            // Kopfzeile & Info
+            const openWheels = match.nio_wheels.length > 0 ? match.nio_wheels.join(', ') : 'RÄDER';
+            document.getElementById('nio-header-text').innerText = `${openWheels.toUpperCase()} OFFEN`;
+            document.getElementById('nio-sub-info').innerText = `Zug: ${match.fz} | Wagen ${layout.car} | ${match.fw}`;
+
+            // Zentrierte Drehgestellnummer
+            document.getElementById('bogie-nr-display').innerText = match.fw;
+
+            // Räder beschriften & färben
+            setupWheel('wh-top-left', layout.topLeft, match.nio_wheels);
+            setupWheel('wh-top-right', layout.topRight, match.nio_wheels);
+            setupWheel('wh-bot-left', layout.botLeft, match.nio_wheels);
+            setupWheel('wh-bot-right', layout.botRight, match.nio_wheels);
+
+            // Bemerkung anzeigen falls vorhanden
+            const noteBox = document.getElementById('nio-note-box');
+            if (match.note) {
+                document.getElementById('nio-note-text').innerText = match.note;
+                noteBox.style.display = 'block';
+            } else {
+                noteBox.style.display = 'none';
+            }
+
+            showOverlay('overlay-nio');
+
+        } else if (match.status === 'done') {
+            // Roter Bildschirm: schon komplett bearbeitet
             document.getElementById('sub-red').innerHTML = detailText;
             showOverlay('overlay-red');
         } else {
-            // Dunkelgrüner Bildschirm: bearbeiten
+            // Dunkelgrüner Bildschirm: bearbeiten (noch offen)
             document.getElementById('sub-green').innerHTML = detailText;
             showOverlay('overlay-green');
+        }
+    }
+
+    function setupWheel(elId, wheelLabel, nioWheelsList) {
+        const el = document.getElementById(elId);
+        el.innerText = wheelLabel;
+        
+        // Prüfen, ob dieses Rad n.i.O. ist (z. B. "Rad 16" in ["Rad 16"])
+        const isNio = nioWheelsList.some(nw => normalize(nw) === normalize(wheelLabel) || normalize(nw) === normalize(wheelLabel.replace(/\D/g, '')));
+        
+        if (isNio) {
+            el.className = 'wheel-box wheel-error';
+            el.innerText = wheelLabel + ' (n.i.O.)';
+        } else {
+            el.className = 'wheel-box wheel-neutral';
         }
     }
 
@@ -522,12 +684,9 @@
     }
 
     function resetToInput() {
-        // Alle Overlays schließen
-        document.getElementById('overlay-red').style.display = 'none';
-        document.getElementById('overlay-green').style.display = 'none';
-        document.getElementById('overlay-yellow').style.display = 'none';
-
-        // Eingabefeld leeren und wieder fokussieren
+        ['overlay-red', 'overlay-green', 'overlay-yellow', 'overlay-nio'].forEach(id => {
+            document.getElementById(id).style.display = 'none';
+        });
         inputField.value = '';
     }
 
@@ -536,9 +695,6 @@
         div.innerText = text;
         return div.innerHTML;
     }
-
-    // Bereit
-    window.onload = function() {};
 </script>
 
 </body>
