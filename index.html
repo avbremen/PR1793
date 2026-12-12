@@ -24,7 +24,7 @@
             font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
         }
 
-        /* App-Wrapper: Bildet den festen Hochformat-Rahmen */
+        /* App-Wrapper: Hält die Darstellung starr im vertikalen Hochformat */
         #app-wrapper {
             width: 100%;
             max-width: 480px;
@@ -117,7 +117,7 @@
             pointer-events: none;
         }
 
-        /* Kompakter Ziffernblock */
+        /* Kompakter Ziffernblock ohne '-' */
         .keypad {
             display: grid;
             grid-template-columns: repeat(3, 1fr);
@@ -273,7 +273,7 @@
             margin-top: 2px;
         }
 
-        /* Fetter Richtungspfeil (Kompass) */
+        /* Fetter statischer Richtungspfeil */
         .tech-direction {
             display: flex;
             align-items: center;
@@ -556,7 +556,6 @@
                 <div class="tech-header-alert" id="nio-header-text">RAD 16 OFFEN</div>
             </div>
 
-            <!-- Fetter Richtungspfeil als optischer Kompass -->
             <div class="tech-direction">
                 <span class="tech-direction-label">RICHTUNG WAGEN A</span>
                 <span class="tech-direction-arrow">
@@ -612,41 +611,46 @@
 </div>
 
 <script>
-    // Physische Drehsperre für Mobilgeräte (iOS Safari / Android)
-    // Wenn das Handy ins Querformat gedreht wird, dreht sich die App per Gegenrotation
-    // automatisch so zurück, dass sie immer längs zum Smartphone ausgerichtet bleibt!
+    // Drehsperre: Hält die Darstellung auf Mobilgeräten starr im Hochformat (vertikal)
     function enforcePortraitLock() {
         const wrapper = document.getElementById('app-wrapper');
         if (!wrapper) return;
 
+        // Natives Lock falls vom Browser unterstützt
+        try {
+            if (screen.orientation && screen.orientation.lock) {
+                screen.orientation.lock('portrait').catch(() => {});
+            }
+        } catch (e) {}
+
         const isTouchOrMobile = ('ontouchstart' in window) || (navigator.maxTouchPoints > 0) || (window.orientation !== undefined);
         const isLandscape = window.innerWidth > window.innerHeight;
 
-        // Nur auf Mobilgeräten bei Querformat greifen (nicht auf großen Desktop-Monitoren)
-        if (isTouchOrMobile && isLandscape && window.innerHeight < 600) {
+        // Auf Touch-Geräten im Querformat: Das Layout starr auf Hochformat zurückzwingen
+        if (isTouchOrMobile && isLandscape) {
             const w = window.innerWidth;
             const h = window.innerHeight;
-            const orient = window.orientation; // 90 oder -90 auf iOS
+            const orient = window.orientation;
 
             wrapper.style.position = 'fixed';
             wrapper.style.width = h + 'px';
             wrapper.style.height = w + 'px';
 
             if (orient === -90) {
-                // Handy nach rechts gedreht
+                // Smartphone nach rechts gekippt
                 wrapper.style.top = '0px';
                 wrapper.style.left = w + 'px';
                 wrapper.style.transformOrigin = 'top left';
                 wrapper.style.transform = 'rotate(90deg)';
             } else {
-                // Handy nach links gedreht (orient === 90 oder Standard-Landscape)
+                // Smartphone nach links gekippt (orient === 90 oder Fallback)
                 wrapper.style.top = h + 'px';
                 wrapper.style.left = '0px';
                 wrapper.style.transformOrigin = 'top left';
                 wrapper.style.transform = 'rotate(-90deg)';
             }
         } else {
-            // Normales Hochformat (oder Desktop-Ansicht)
+            // Reguläre vertikale Ansicht (Hochformat oder Desktop-Bildschirm)
             wrapper.style.position = 'relative';
             wrapper.style.width = '100%';
             wrapper.style.maxWidth = '480px';
@@ -671,7 +675,6 @@
     let currentNioMatch = null;
     let wheelDataMap = {};
 
-    // Statistik berechnen
     function updateStats() {
         const total = STAMMDATEN.length;
         const done = STAMMDATEN.filter(d => d.status === 'done').length;
@@ -685,7 +688,6 @@
     }
     updateStats();
 
-    // Tastaturfunktionen
     function pressKey(key) {
         inputField.value += key;
     }
@@ -698,7 +700,6 @@
         inputField.value = '';
     }
 
-    // Normalisierung: '0283-4', '02834', '2834', '283-4' werden alle zu '2834'
     function normalizeKey(str) {
         if (!str) return '';
         let s = String(str).trim().toLowerCase().replace(/[^a-z0-9]/g, '');
@@ -706,7 +707,6 @@
         return stripped.length > 0 ? stripped : s;
     }
 
-    // Physische Tastatur (PC / Notebook)
     window.addEventListener('keydown', function(e) {
         const overlays = ['overlay-red', 'overlay-green', 'overlay-yellow', 'overlay-nio'];
         const isOverlayOpen = overlays.some(id => document.getElementById(id).style.display === 'flex');
@@ -733,8 +733,6 @@
         }
     });
 
-    // Rad-Layout Ermittlung nach Wagenteil (A, C, B)
-    // Bei -1 (Wagen A) und -4 (Wagen B) sind Räder 3&4 bzw. 13&14 NICHT zu prüfen!
     function getBogieLayout(fwStr) {
         if (fwStr.endsWith('-1')) {
             return {
@@ -769,7 +767,6 @@
 
         const normVal = normalizeKey(rawVal);
 
-        // Fahrwerk suchen
         const match = STAMMDATEN.find(item => {
             return normalizeKey(item.fw) === normVal;
         });
@@ -794,22 +791,16 @@
             const layout = getBogieLayout(match.fw);
             const openWheels = match.nio_wheels.length > 0 ? match.nio_wheels.join(', ') : 'RÄDER';
 
-            // Aufgeräumte Bannerzeilen
             document.getElementById('nio-sub-info').innerText = 'ZUG ' + match.fz + ' (WAGEN ' + layout.car + ')';
             document.getElementById('nio-header-text').innerText = openWheels.toUpperCase() + ' OFFEN';
-
-            // Drehgestellnummer im Zentrum der Skizze
             document.getElementById('bogie-nr-display').innerText = match.fw;
 
-            // Räder aufbauen
             setupWheel('wh-top-left',  'wh-top-left-name',  'wh-top-left-st',  layout.topLeft,  match.nio_wheels);
             setupWheel('wh-top-right', 'wh-top-right-name', 'wh-top-right-st', layout.topRight, match.nio_wheels);
             setupWheel('wh-bot-left',  'wh-bot-left-name',  'wh-bot-left-st',  layout.botLeft,  match.nio_wheels);
             setupWheel('wh-bot-right', 'wh-bot-right-name', 'wh-bot-right-st', layout.botRight, match.nio_wheels);
 
-            // Befundbox initialisieren
             resetSelectionAndNote(match);
-
             showOverlay('overlay-nio');
 
         } else if (match.status === 'done') {
@@ -829,7 +820,6 @@
         box.classList.remove('wheel-selected');
         nameEl.innerText = wheelConfig.label;
 
-        // Nicht zu prüfende Räder: Kein Status, neutrale Anzeige
         if (!wheelConfig.isInspectable) {
             box.className = 'tech-wheel-item wheel-untested';
             statusEl.innerText = '';
