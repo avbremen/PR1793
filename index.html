@@ -108,7 +108,7 @@
             pointer-events: none;
         }
 
-        /* Kompakter Ziffernblock */
+        /* Kompakter Ziffernblock ohne '-' */
         .keypad {
             display: grid;
             grid-template-columns: repeat(3, 1fr);
@@ -224,53 +224,45 @@
         #overlay-green  { background: #14532d; color: #dcfce7; }
         #overlay-yellow { background: #854d0e; color: #fef08a; }
 
-        /* Overlay 4: Technisches Signal-Schema für n.i.O. */
+        /* Overlay 4: Aufgeräumtes Schema für n.i.O. */
         #overlay-nio {
             background: #090d16;
             color: #f8fafc;
-            padding: 10px 14px;
+            padding: 12px 14px;
         }
 
         .tech-container {
             display: flex;
             flex-direction: column;
             justify-content: space-between;
-            height: calc(100% - 55px);
-            gap: 6px;
+            height: calc(100% - 56px);
+            gap: 8px;
         }
 
+        /* Neuer Banner: Zug & Wagen oben, Fehlerfokus groß */
         .tech-header-banner {
             background: #1e293b;
             border: 1px solid #334155;
-            border-left: 4px solid #ef4444;
-            padding: 6px 10px;
+            border-left: 5px solid #ef4444;
+            padding: 8px 12px;
             text-align: left;
-            border-radius: 4px;
+            border-radius: 6px;
         }
 
-        .tech-header-title {
-            font-size: 0.7rem;
+        .tech-header-sub {
+            font-size: 0.8rem;
             font-weight: 700;
-            letter-spacing: 1px;
-            color: #ef4444;
+            letter-spacing: 0.8px;
+            color: #38bdf8;
             text-transform: uppercase;
         }
 
         .tech-header-alert {
-            font-size: 1.05rem;
+            font-size: 1.25rem;
             font-weight: 900;
             letter-spacing: 0.5px;
             color: #ffffff;
-            margin-top: 1px;
-        }
-
-        .tech-info-row {
-            font-size: 0.72rem;
-            font-weight: 600;
-            color: #94a3b8;
-            letter-spacing: 0.5px;
-            text-align: left;
-            padding: 0 2px;
+            margin-top: 2px;
         }
 
         /* Fetter, deutlicher Richtungspfeil (Kompass) */
@@ -278,15 +270,15 @@
             display: flex;
             align-items: center;
             justify-content: center;
-            gap: 10px;
+            gap: 12px;
             background: #111827;
             border: 1px solid #1f2937;
-            padding: 7px 10px;
-            border-radius: 4px;
+            padding: 8px 12px;
+            border-radius: 6px;
         }
 
         .tech-direction-label {
-            font-size: 0.78rem;
+            font-size: 0.85rem;
             font-weight: 900;
             letter-spacing: 1.2px;
             color: #38bdf8;
@@ -299,7 +291,7 @@
         }
 
         .tech-direction-arrow svg {
-            width: 70px;
+            width: 75px;
             height: 18px;
             fill: #38bdf8;
         }
@@ -308,8 +300,8 @@
         .tech-bogie-box {
             background: #111827;
             border: 2px solid #334155;
-            border-radius: 6px;
-            padding: 8px 10px;
+            border-radius: 8px;
+            padding: 10px 12px;
             display: flex;
             flex-direction: column;
             gap: 8px;
@@ -336,8 +328,8 @@
             position: relative;
             z-index: 2;
             width: 44%;
-            padding: 7px 4px;
-            border-radius: 4px;
+            padding: 8px 4px;
+            border-radius: 6px;
             text-align: center;
             border: 1px solid #334155;
             cursor: pointer;
@@ -349,21 +341,21 @@
         }
 
         .tech-wheel-name {
-            font-size: 1.05rem;
+            font-size: 1.1rem;
             font-weight: 800;
             letter-spacing: 0.5px;
             line-height: 1.1;
         }
 
         .tech-wheel-state {
-            font-size: 0.65rem;
+            font-size: 0.7rem;
             font-weight: 700;
             letter-spacing: 0.5px;
-            margin-top: 2px;
+            margin-top: 3px;
             text-transform: uppercase;
         }
 
-        /* Rad i.O. (Erledigt / Neutral geprüft) */
+        /* Rad i.O. */
         .wheel-ok {
             background: #1e293b;
             color: #94a3b8;
@@ -374,7 +366,7 @@
             color: #64748b;
         }
 
-        /* Rad n.i.O. (Befund offen) */
+        /* Rad n.i.O. */
         .wheel-nio {
             background: #991b1b;
             color: #ffffff;
@@ -385,11 +377,11 @@
             color: #fecaca;
         }
 
-        /* Ungeprüftes Rad (Räder 3&4 bzw. 13&14) - keine Statusinfo */
+        /* Ungeprüftes Rad (3&4 bzw. 13&14) - keine Statusinfo */
         .wheel-untested {
-            background: #111827;
+            background: #141b27;
             color: #64748b;
-            border-color: #1e293b;
+            border-color: #212c3f;
             cursor: default;
         }
 
@@ -405,20 +397,20 @@
         /* Markiertes / ausgewähltes Rad */
         .wheel-selected {
             outline: 2px solid #38bdf8;
-            box-shadow: 0 0 8px rgba(56, 189, 248, 0.5);
+            box-shadow: 0 0 10px rgba(56, 189, 248, 0.6);
         }
 
         /* Drehgestell-Zentrum */
         .tech-center {
             background: #0b0f17;
             border: 1px solid #1f2937;
-            border-radius: 4px;
-            padding: 5px 4px;
+            border-radius: 5px;
+            padding: 6px 4px;
             text-align: center;
         }
 
         .tech-center-label {
-            font-size: 0.6rem;
+            font-size: 0.62rem;
             font-weight: 700;
             color: #64748b;
             letter-spacing: 1px;
@@ -426,56 +418,56 @@
         }
 
         .tech-center-val {
-            font-size: 1.35rem;
+            font-size: 1.45rem;
             font-weight: 800;
             font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
             color: #38bdf8;
             letter-spacing: 1px;
         }
 
-        /* Befund-Protokoll (interaktiv) */
+        /* Befund-Protokoll: Gross, kontrastreich und direkt lesbar */
         .tech-log-box {
             width: 100%;
-            background: #1c1917;
-            border-left: 3px solid #ef4444;
-            border-top: 1px solid #292524;
-            border-right: 1px solid #292524;
-            border-bottom: 1px solid #292524;
-            border-radius: 3px;
-            padding: 6px 8px;
+            background: #18181b;
+            border: 2px solid #ef4444;
+            border-radius: 6px;
+            padding: 9px 12px;
             text-align: left;
-            font-size: 0.78rem;
-            line-height: 1.35;
-            min-height: 52px;
+            min-height: 72px;
             display: flex;
             flex-direction: column;
             justify-content: center;
+            gap: 3px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
         }
 
         .tech-log-label {
-            font-size: 0.65rem;
-            font-weight: 700;
-            color: #ef4444;
+            font-size: 0.8rem;
+            font-weight: 800;
+            color: #f87171;
             text-transform: uppercase;
-            letter-spacing: 0.5px;
-            margin-bottom: 2px;
+            letter-spacing: 0.8px;
         }
 
         .tech-log-content {
-            color: #e2e8f0;
+            color: #ffffff;
+            font-size: 1.02rem;
+            font-weight: 700;
+            line-height: 1.35;
         }
 
         .tech-log-hint {
             color: #94a3b8;
             font-style: italic;
-            font-size: 0.72rem;
+            font-size: 0.88rem;
+            font-weight: 500;
         }
 
         #overlay-nio .btn-overlay {
             background: #1e293b;
             color: #f8fafc;
             border: 1px solid #475569;
-            margin-top: 6px;
+            margin-top: 4px;
         }
 
         #overlay-nio .btn-overlay:active {
@@ -515,7 +507,7 @@
             <button class="key-btn" onclick="pressKey('8')">8</button>
             <button class="key-btn" onclick="pressKey('9')">9</button>
 
-            <button class="key-btn action-btn" onclick="pressKey('-')">-</button>
+            <button class="key-btn action-btn" onclick="clearInput()">C</button>
             <button class="key-btn" onclick="pressKey('0')">0</button>
             <button class="key-btn action-btn" onclick="pressBackspace()">⌫</button>
         </div>
@@ -556,13 +548,10 @@
     <!-- Overlay 4: n.i.O. Technisches Schema -->
     <div id="overlay-nio" class="overlay">
         <div class="tech-container">
+            <!-- Aufgeräumter Header: Zug + Wagen oben, Fehlerfokus groß -->
             <div class="tech-header-banner">
-                <div class="tech-header-title">STATUS: NICHT IN ORDNUNG</div>
+                <div class="tech-header-sub" id="nio-sub-info">ZUG 3245 (WAGEN B)</div>
                 <div class="tech-header-alert" id="nio-header-text">RAD 16 OFFEN</div>
-            </div>
-
-            <div class="tech-info-row" id="nio-sub-info">
-                FAHRWERK: 0283-4 &nbsp;|&nbsp; ZUG: 3245 (WAGEN B)
             </div>
 
             <!-- Fetter Richtungspfeil als optischer Kompass -->
@@ -570,9 +559,7 @@
                 <span class="tech-direction-label">RICHTUNG WAGEN A</span>
                 <span class="tech-direction-arrow">
                     <svg viewBox="0 0 100 24" preserveAspectRatio="none">
-                        <!-- Fetter Schaft -->
                         <rect x="0" y="8" width="76" height="8" rx="2" />
-                        <!-- Fette Pfeilspitze -->
                         <polygon points="72,0 100,12 72,24 78,12" />
                     </svg>
                 </span>
@@ -592,7 +579,7 @@
                     </div>
                 </div>
 
-                <!-- Drehgestell-Kennung -->
+                <!-- Drehgestell-Kennung im Zentrum -->
                 <div class="tech-center">
                     <div class="tech-center-label">DREHGESTELL</div>
                     <div class="tech-center-val" id="bogie-nr-display">0283-4</div>
@@ -611,9 +598,9 @@
                 </div>
             </div>
 
-            <!-- Bemerkungsfeld: Interaktiv bei Rad-Auswahl -->
+            <!-- Befund-Protokoll: Große, deutliche Anzeige -->
             <div class="tech-log-box" id="nio-note-box">
-                <div class="tech-log-label" id="nio-log-label">BEFUND / BEMERKUNG:</div>
+                <div class="tech-log-label" id="nio-log-label">BEFUND: RAD 16</div>
                 <div class="tech-log-content" id="nio-note-text">Tippe auf ein Rad für Details</div>
             </div>
         </div>
@@ -622,7 +609,7 @@
     </div>
 
 <script>
-    // Versuch, Orientierung per API im Hochformat zu sperren (Kompass-Modus)
+    // Orientierung im Hochformat halten (Kompass-Modus)
     function lockOrientation() {
         try {
             if (screen.orientation && screen.orientation.lock) {
@@ -662,6 +649,10 @@
         inputField.value = inputField.value.slice(0, -1);
     }
 
+    function clearInput() {
+        inputField.value = '';
+    }
+
     // Normalisierung: '0283-4', '02834', '2834', '283-4' werden alle zu '2834'
     function normalizeKey(str) {
         if (!str) return '';
@@ -685,14 +676,12 @@
 
         if (e.key >= '0' && e.key <= '9') {
             pressKey(e.key);
-        } else if (e.key === '-' || e.key === '_') {
-            pressKey('-');
         } else if (e.key === 'Backspace') {
             e.preventDefault();
             pressBackspace();
-        } else if (e.key === 'Escape' || e.key === 'Delete') {
+        } else if (e.key === 'Escape' || e.key === 'Delete' || e.key === 'c' || e.key === 'C') {
             e.preventDefault();
-            inputField.value = '';
+            clearInput();
         } else if (e.key === 'Enter') {
             e.preventDefault();
             checkDrehgestell();
@@ -760,9 +749,12 @@
 
             const layout = getBogieLayout(match.fw);
             const openWheels = match.nio_wheels.length > 0 ? match.nio_wheels.join(', ') : 'RÄDER';
-            document.getElementById('nio-header-text').innerText = openWheels.toUpperCase() + ' OFFEN';
-            document.getElementById('nio-sub-info').innerText = 'FAHRWERK: ' + match.fw + ' | ZUG: ' + match.fz + ' (WAGEN ' + layout.car + ')';
 
+            // Aufgeräumte Bannerzeilen
+            document.getElementById('nio-sub-info').innerText = 'ZUG ' + match.fz + ' (WAGEN ' + layout.car + ')';
+            document.getElementById('nio-header-text').innerText = openWheels.toUpperCase() + ' OFFEN';
+
+            // Drehgestellnummer im Zentrum der Skizze
             document.getElementById('bogie-nr-display').innerText = match.fw;
 
             // Räder aufbauen
@@ -771,7 +763,7 @@
             setupWheel('wh-bot-left',  'wh-bot-left-name',  'wh-bot-left-st',  layout.botLeft,  match.nio_wheels);
             setupWheel('wh-bot-right', 'wh-bot-right-name', 'wh-bot-right-st', layout.botRight, match.nio_wheels);
 
-            // Bemerkungsbox: Anfangszustand (Hinweis zur Auswahl)
+            // Befundbox initialisieren
             resetSelectionAndNote(match);
 
             showOverlay('overlay-nio');
@@ -793,7 +785,7 @@
         box.classList.remove('wheel-selected');
         nameEl.innerText = wheelConfig.label;
 
-        // Prüfen ob ungeprüftes Rad (3&4 bei -1 bzw. 13&14 bei -4)
+        // Nicht zu prüfende Räder: Kein Status, neutrale Anzeige
         if (!wheelConfig.isInspectable) {
             box.className = 'tech-wheel-item wheel-untested';
             statusEl.innerText = '';
@@ -837,7 +829,12 @@
         const labelEl = document.getElementById('nio-log-label');
         const contentEl = document.getElementById('nio-note-text');
 
-        if (match.nio_wheels && match.nio_wheels.length > 0) {
+        // Falls nur ein einzelnes Rad n.i.O. ist, wählen wir es direkt vorab aus
+        if (match.nio_wheels && match.nio_wheels.length === 1) {
+            const singleNio = match.nio_wheels[0].toUpperCase();
+            labelEl.innerText = 'BEFUND: ' + singleNio;
+            contentEl.innerText = match.note || 'Befund offen (Kein Text hinterlegt)';
+        } else if (match.nio_wheels && match.nio_wheels.length > 1) {
             labelEl.innerText = 'BEFUND / BEMERKUNG:';
             contentEl.innerHTML = '<span class="tech-log-hint">Tippe auf ein rotes Rad für Details</span>';
         } else {
@@ -848,12 +845,7 @@
 
     function selectWheel(boxId) {
         const wData = wheelDataMap[boxId];
-        if (!wData) return;
-
-        // Ungeprüfte Räder ignorieren
-        if (!wData.isInspectable) {
-            return;
-        }
+        if (!wData || !wData.isInspectable) return;
 
         ['wh-top-left', 'wh-top-right', 'wh-bot-left', 'wh-bot-right'].forEach(id => {
             document.getElementById(id).classList.remove('wheel-selected');
@@ -866,10 +858,10 @@
         const contentEl = document.getElementById('nio-note-text');
 
         if (wData.isNio) {
-            labelEl.innerText = 'BEFUND (' + wData.label + '):';
-            contentEl.innerText = currentNioMatch && currentNioMatch.note ? currentNioMatch.note : 'Befund offen (Kein Detailtext hinterlegt)';
+            labelEl.innerText = 'BEFUND: ' + wData.label;
+            contentEl.innerText = (currentNioMatch && currentNioMatch.note) ? currentNioMatch.note : 'Befund offen (Kein Detailtext hinterlegt)';
         } else {
-            labelEl.innerText = 'STATUS (' + wData.label + '):';
+            labelEl.innerText = 'STATUS: ' + wData.label;
             contentEl.innerText = 'In Ordnung (Prüfung i.O.)';
         }
     }
