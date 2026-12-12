@@ -49,245 +49,215 @@
         }
 
         .stats-bar {
-            display: flex;
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
             gap: 6px;
-            font-size: 0.72rem;
-            font-weight: 700;
         }
 
         .stat-item {
-            flex: 1;
-            padding: 4px 4px;
+            background: #1f2937;
+            padding: 5px 2px;
             border-radius: 4px;
             text-align: center;
-            white-space: nowrap;
+            font-size: 0.65rem;
+            font-weight: 600;
+            color: #94a3b8;
+            text-transform: uppercase;
         }
 
-        .stat-total { background: #1f2937; color: #cbd5e1; }
-        .stat-done  { background: #991b1b; color: #fee2e2; }
-        .stat-nio   { background: #854d0e; color: #fef08a; }
-        .stat-open  { background: #166534; color: #dcfce7; }
+        .stat-item span {
+            display: block;
+            font-size: 0.95rem;
+            font-weight: 800;
+            margin-top: 1px;
+        }
 
-        /* Hauptbereich */
+        .stat-total { color: #f8fafc; }
+        .stat-done  { background: #14532d; color: #86efac; }
+        .stat-nio   { background: #854d0e; color: #fef08a; }
+        .stat-open  { background: #1e293b; color: #38bdf8; }
+
+        /* Hauptbereich & Ziffernblock */
         main {
             flex: 1;
             display: flex;
             flex-direction: column;
-            justify-content: center;
-            padding: 8px 14px 12px 14px;
-            max-width: 400px;
-            margin: 0 auto;
-            width: 100%;
-            gap: 10px;
+            justify-content: space-evenly;
+            padding: 8px 14px;
+            min-height: 0;
         }
 
-        /* Eingabefeld */
-        .display-container {
+        .input-display-wrap {
+            position: relative;
             width: 100%;
         }
 
-        .input-label {
-            font-size: 0.72rem;
-            font-weight: 700;
-            color: #64748b;
-            margin-bottom: 4px;
-            display: block;
-            text-transform: uppercase;
-            letter-spacing: 0.5px;
-            text-align: center;
-        }
-
-        .display-input {
+        #dg-input {
             width: 100%;
-            height: 48px;
-            background: #111827;
-            border: 2px solid #0284c7;
+            background: #1e293b;
+            border: 2px solid #334155;
             border-radius: 6px;
-            color: #f8fafc;
-            font-size: 1.6rem;
+            color: #ffffff;
+            font-size: 1.5rem;
             font-weight: 800;
+            letter-spacing: 2px;
             text-align: center;
-            letter-spacing: 3px;
+            padding: 8px;
             outline: none;
-            caret-color: transparent;
-            font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+            box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.4);
+            pointer-events: none;
         }
 
-        .display-input::placeholder {
-            color: #475569;
-            font-size: 1.05rem;
-            letter-spacing: 1px;
-            font-family: -apple-system, BlinkMacSystemFont, sans-serif;
-            font-weight: 500;
-        }
-
-        /* Touch-Tastatur */
+        /* Kompakter Ziffernblock */
         .keypad {
             display: grid;
             grid-template-columns: repeat(3, 1fr);
-            grid-template-rows: repeat(4, 46px) 48px;
             gap: 6px;
             width: 100%;
         }
 
         .key-btn {
             background: #1e293b;
-            color: #f8fafc;
             border: 1px solid #334155;
             border-radius: 6px;
-            font-size: 1.45rem;
+            color: #f8fafc;
+            font-size: 1.35rem;
             font-weight: 700;
+            padding: 10px 0;
             display: flex;
-            justify-content: center;
             align-items: center;
+            justify-content: center;
             cursor: pointer;
-            transition: background 0.05s, transform 0.05s;
+            box-shadow: 0 2px 0 #0f172a;
         }
 
         .key-btn:active {
             background: #334155;
-            transform: scale(0.97);
+            transform: translateY(1px);
+            box-shadow: none;
         }
 
-        .key-empty {
-            visibility: hidden;
-            pointer-events: none;
-        }
-
-        .key-action {
-            background: #273549;
-            font-size: 1.35rem;
+        .key-btn.action-btn {
+            background: #0f172a;
             color: #94a3b8;
+            font-size: 1.05rem;
         }
 
-        .key-action:active {
-            background: #3b4d66;
-            color: #ffffff;
-        }
-
-        .key-check {
-            grid-column: span 3;
+        /* Prüfen-Button über die volle Breite */
+        .btn-check {
+            width: 100%;
             background: #0284c7;
-            color: #ffffff;
-            font-size: 1.2rem;
-            font-weight: 800;
-            letter-spacing: 1.5px;
-            border: 1px solid #38bdf8;
+            border: none;
             border-radius: 6px;
+            color: #ffffff;
+            font-size: 1.05rem;
+            font-weight: 800;
+            letter-spacing: 1px;
+            padding: 11px 0;
+            cursor: pointer;
+            text-align: center;
+            box-shadow: 0 3px 0 #0369a1;
         }
 
-        .key-check:active {
+        .btn-check:active {
             background: #0369a1;
+            transform: translateY(2px);
+            box-shadow: none;
         }
 
         /* Overlays Vollbild */
         .overlay {
-            position: fixed;
-            inset: 0;
-            z-index: 9999;
             display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100dvh;
+            z-index: 1000;
             flex-direction: column;
             justify-content: space-between;
-            align-items: center;
-            padding: 20px 16px;
-            text-align: center;
+            padding: 16px;
             box-sizing: border-box;
-        }
-
-        /* 1. ROT: Schon erledigt */
-        #overlay-red {
-            background: #991b1b;
-            color: #ffffff;
-        }
-
-        /* 2. DUNKELGRÜN: Bearbeiten */
-        #overlay-green {
-            background: #14532d;
-            color: #ffffff;
-        }
-
-        /* 3. GELB: Nicht vorhanden */
-        #overlay-yellow {
-            background: #a16207;
-            color: #ffffff;
-        }
-
-        /* 4. TECHNISCHES SCHEMA: n.i.O. */
-        #overlay-nio {
-            background: #0b0f17;
-            color: #f8fafc;
-            overflow-y: auto;
+            text-align: center;
         }
 
         .result-main {
-            margin-top: 15px;
-            font-size: 1.85rem;
+            font-size: 1.8rem;
             font-weight: 900;
-            line-height: 1.2;
-            text-transform: uppercase;
             letter-spacing: 1px;
+            margin-top: 12px;
+            line-height: 1.2;
         }
 
         .result-sub {
             font-size: 1.05rem;
-            font-weight: 600;
-            margin-top: 10px;
+            margin-top: 8px;
             line-height: 1.4;
             opacity: 0.95;
         }
 
         .result-icon {
-            font-size: 3.5rem;
+            font-size: 4rem;
             margin: auto 0;
-            font-weight: 300;
         }
 
         .btn-overlay {
             width: 100%;
-            max-width: 340px;
-            height: 48px;
+            background: rgba(255, 255, 255, 0.2);
+            border: 2px solid #ffffff;
             border-radius: 6px;
-            font-size: 1.15rem;
+            color: #ffffff;
+            font-size: 1.05rem;
             font-weight: 800;
             letter-spacing: 1px;
+            padding: 13px 0;
             cursor: pointer;
-            border: none;
+            backdrop-filter: blur(4px);
             flex-shrink: 0;
         }
 
-        #overlay-red .btn-overlay { background: #000000; color: #ffffff; }
-        #overlay-green .btn-overlay { background: #ffffff; color: #14532d; }
-        #overlay-yellow .btn-overlay { background: #000000; color: #ffffff; }
+        .btn-overlay:active {
+            background: rgba(255, 255, 255, 0.35);
+        }
 
-        /* Technisches n.i.O. Fahrwerks-Layout */
+        #overlay-red    { background: #7f1d1d; color: #fee2e2; }
+        #overlay-green  { background: #14532d; color: #dcfce7; }
+        #overlay-yellow { background: #854d0e; color: #fef08a; }
+
+        /* Overlay 4: Technisches Signal-Schema für n.i.O. */
+        #overlay-nio {
+            background: #090d16;
+            color: #f8fafc;
+            padding: 10px 14px;
+        }
+
         .tech-container {
-            width: 100%;
-            max-width: 350px;
             display: flex;
             flex-direction: column;
-            align-items: center;
-            gap: 7px;
+            justify-content: space-between;
+            height: calc(100% - 55px);
+            gap: 6px;
         }
 
         .tech-header-banner {
-            width: 100%;
-            background: #450a0a;
-            border: 1px solid #991b1b;
+            background: #1e293b;
+            border: 1px solid #334155;
+            border-left: 4px solid #ef4444;
+            padding: 6px 10px;
+            text-align: left;
             border-radius: 4px;
-            padding: 6px 8px;
-            text-align: center;
         }
 
         .tech-header-title {
-            font-size: 0.72rem;
+            font-size: 0.7rem;
             font-weight: 700;
             letter-spacing: 1px;
-            color: #fca5a5;
+            color: #ef4444;
             text-transform: uppercase;
         }
 
         .tech-header-alert {
-            font-size: 1.35rem;
+            font-size: 1.05rem;
             font-weight: 900;
             letter-spacing: 0.5px;
             color: #ffffff;
@@ -295,34 +265,51 @@
         }
 
         .tech-info-row {
-            font-size: 0.8rem;
-            font-weight: 700;
+            font-size: 0.72rem;
+            font-weight: 600;
             color: #94a3b8;
             letter-spacing: 0.5px;
+            text-align: left;
+            padding: 0 2px;
+        }
+
+        /* Fetter, deutlicher Richtungspfeil (Kompass) */
+        .tech-direction {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            background: #111827;
+            border: 1px solid #1f2937;
+            padding: 7px 10px;
+            border-radius: 4px;
+        }
+
+        .tech-direction-label {
+            font-size: 0.78rem;
+            font-weight: 900;
+            letter-spacing: 1.2px;
+            color: #38bdf8;
             text-transform: uppercase;
         }
 
-        .tech-direction {
-            width: 100%;
-            background: #111827;
-            border: 1px solid #1f2937;
-            border-radius: 4px;
-            padding: 4px 8px;
-            font-size: 0.72rem;
-            font-weight: 600;
-            color: #64748b;
+        .tech-direction-arrow {
             display: flex;
-            justify-content: space-between;
-            letter-spacing: 0.5px;
+            align-items: center;
         }
 
-        /* Drehgestell-Körper (technische Zeichnung) */
+        .tech-direction-arrow svg {
+            width: 70px;
+            height: 18px;
+            fill: #38bdf8;
+        }
+
+        /* Drehgestell-Skizze */
         .tech-bogie-box {
-            width: 100%;
             background: #111827;
-            border: 1px solid #334155;
+            border: 2px solid #334155;
             border-radius: 6px;
-            padding: 10px 8px;
+            padding: 8px 10px;
             display: flex;
             flex-direction: column;
             gap: 8px;
@@ -353,6 +340,12 @@
             border-radius: 4px;
             text-align: center;
             border: 1px solid #334155;
+            cursor: pointer;
+            transition: border-color 0.15s, transform 0.1s;
+        }
+
+        .tech-wheel-item:active {
+            transform: scale(0.97);
         }
 
         .tech-wheel-name {
@@ -370,7 +363,7 @@
             text-transform: uppercase;
         }
 
-        /* Rad i.O. (Erledigt / Neutral) */
+        /* Rad i.O. (Erledigt / Neutral geprüft) */
         .wheel-ok {
             background: #1e293b;
             color: #94a3b8;
@@ -381,7 +374,7 @@
             color: #64748b;
         }
 
-        /* Rad n.i.O. (Befund offen) - nüchternes industrielles Signalrot ohne Pulsieren */
+        /* Rad n.i.O. (Befund offen) */
         .wheel-nio {
             background: #991b1b;
             color: #ffffff;
@@ -392,17 +385,40 @@
             color: #fecaca;
         }
 
+        /* Ungeprüftes Rad (Räder 3&4 bzw. 13&14) - keine Statusinfo */
+        .wheel-untested {
+            background: #111827;
+            color: #64748b;
+            border-color: #1e293b;
+            cursor: default;
+        }
+
+        .wheel-untested .tech-wheel-name {
+            color: #64748b;
+            font-weight: 700;
+        }
+
+        .wheel-untested .tech-wheel-state {
+            display: none !important;
+        }
+
+        /* Markiertes / ausgewähltes Rad */
+        .wheel-selected {
+            outline: 2px solid #38bdf8;
+            box-shadow: 0 0 8px rgba(56, 189, 248, 0.5);
+        }
+
         /* Drehgestell-Zentrum */
         .tech-center {
             background: #0b0f17;
             border: 1px solid #1f2937;
             border-radius: 4px;
-            padding: 6px 4px;
+            padding: 5px 4px;
             text-align: center;
         }
 
         .tech-center-label {
-            font-size: 0.62rem;
+            font-size: 0.6rem;
             font-weight: 700;
             color: #64748b;
             letter-spacing: 1px;
@@ -410,14 +426,14 @@
         }
 
         .tech-center-val {
-            font-size: 1.4rem;
+            font-size: 1.35rem;
             font-weight: 800;
             font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
             color: #38bdf8;
             letter-spacing: 1px;
         }
 
-        /* Befund-Protokoll */
+        /* Befund-Protokoll (interaktiv) */
         .tech-log-box {
             width: 100%;
             background: #1c1917;
@@ -430,6 +446,10 @@
             text-align: left;
             font-size: 0.78rem;
             line-height: 1.35;
+            min-height: 52px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
         }
 
         .tech-log-label {
@@ -445,11 +465,17 @@
             color: #e2e8f0;
         }
 
+        .tech-log-hint {
+            color: #94a3b8;
+            font-style: italic;
+            font-size: 0.72rem;
+        }
+
         #overlay-nio .btn-overlay {
             background: #1e293b;
             color: #f8fafc;
             border: 1px solid #475569;
-            margin-top: 8px;
+            margin-top: 6px;
         }
 
         #overlay-nio .btn-overlay:active {
@@ -459,30 +485,21 @@
 </head>
 <body>
 
+    <!-- Header & Kennzahlen -->
     <header>
-        <div class="header-title">PR1793 Drehgestell-Checker</div>
+        <div class="header-title">PR1793 DREHGESTELL-CHECKER</div>
         <div class="stats-bar">
-            <div class="stat-item stat-total">Gesamt: <span id="stat-total">0</span></div>
-            <div class="stat-item stat-done">Erledigt: <span id="stat-done">0</span></div>
-            <div class="stat-item stat-nio">n.i.O.: <span id="stat-nio">0</span></div>
-            <div class="stat-item stat-open">Offen: <span id="stat-open">0</span></div>
+            <div class="stat-item stat-total">GESAMT<span id="stat-total">0</span></div>
+            <div class="stat-item stat-done">ERLEDIGT<span id="stat-done">0</span></div>
+            <div class="stat-item stat-nio">n.i.O.<span id="stat-nio">0</span></div>
+            <div class="stat-item stat-open">OFFEN<span id="stat-open">0</span></div>
         </div>
     </header>
 
+    <!-- Zifferneingabe & Tastatur -->
     <main>
-        <div class="display-container">
-            <label class="input-label" for="dg-input">Fahrwerk- / Drehgestellnummer</label>
-            <input 
-                type="text" 
-                id="dg-input" 
-                class="display-input" 
-                placeholder="z. B. 2834" 
-                autocomplete="off" 
-                autocorrect="off" 
-                spellcheck="false" 
-                inputmode="none" 
-                readonly
-            >
+        <div class="input-display-wrap">
+            <input type="text" id="dg-input" readonly placeholder="FAHRWERK">
         </div>
 
         <div class="keypad">
@@ -498,35 +515,35 @@
             <button class="key-btn" onclick="pressKey('8')">8</button>
             <button class="key-btn" onclick="pressKey('9')">9</button>
 
-            <div class="key-empty"></div>
+            <button class="key-btn action-btn" onclick="pressKey('-')">-</button>
             <button class="key-btn" onclick="pressKey('0')">0</button>
-            <button class="key-btn key-action" onclick="pressBackspace()" aria-label="Löschen">⌫</button>
-
-            <button class="key-btn key-check" onclick="checkDrehgestell()">PRÜFEN</button>
+            <button class="key-btn action-btn" onclick="pressBackspace()">⌫</button>
         </div>
+
+        <button class="btn-check" onclick="checkDrehgestell()">PRÜFEN</button>
     </main>
 
-    <!-- Overlay 1: ROT (Erledigt) -->
+    <!-- Overlay 1: ROT (Bereits erledigt) -->
     <div id="overlay-red" class="overlay">
         <div>
-            <div class="result-main">SCHON BEARBEITET</div>
-            <div class="result-sub" id="sub-red">Fahrwerk: 0205-1 | Zug: 3202</div>
+            <div class="result-main">BEREITS ERLEDIGT</div>
+            <div class="result-sub" id="sub-red">Fahrwerk geprüft</div>
         </div>
-        <div class="result-icon">✔</div>
-        <button class="btn-overlay" onclick="resetToInput()">OK / WEITER</button>
+        <div class="result-icon">⛔</div>
+        <button class="btn-overlay" onclick="resetToInput()">ZURÜCK</button>
     </div>
 
-    <!-- Overlay 2: DUNKELGRÜN (Offen) -->
+    <!-- Overlay 2: GRÜN (Noch offen) -->
     <div id="overlay-green" class="overlay">
         <div>
-            <div class="result-main">BEARBEITEN</div>
-            <div class="result-sub" id="sub-green">Fahrwerk: 0205-1 | Zug: 3202</div>
+            <div class="result-main">NOCH OFFEN</div>
+            <div class="result-sub" id="sub-green">Prüfung erforderlich</div>
         </div>
-        <div class="result-icon">🔧</div>
-        <button class="btn-overlay" onclick="resetToInput()">OK / WEITER</button>
+        <div class="result-icon">✅</div>
+        <button class="btn-overlay" onclick="resetToInput()">ZURÜCK</button>
     </div>
 
-    <!-- Overlay 3: GELB (Nicht vorhanden) -->
+    <!-- Overlay 3: GELB (Nicht gefunden / Fahrzeugnummer) -->
     <div id="overlay-yellow" class="overlay">
         <div>
             <div class="result-main">NICHT GEFUNDEN</div>
@@ -548,22 +565,30 @@
                 FAHRWERK: 0283-4 &nbsp;|&nbsp; ZUG: 3245 (WAGEN B)
             </div>
 
+            <!-- Fetter Richtungspfeil als optischer Kompass -->
             <div class="tech-direction">
-                <span>RICHTUNG WAGEN A</span>
-                <span style="font-family: monospace; font-weight: 700;">────────►</span>
+                <span class="tech-direction-label">RICHTUNG WAGEN A</span>
+                <span class="tech-direction-arrow">
+                    <svg viewBox="0 0 100 24" preserveAspectRatio="none">
+                        <!-- Fetter Schaft -->
+                        <rect x="0" y="8" width="76" height="8" rx="2" />
+                        <!-- Fette Pfeilspitze -->
+                        <polygon points="72,0 100,12 72,24 78,12" />
+                    </svg>
+                </span>
             </div>
 
             <!-- Drehgestell-Skizze -->
             <div class="tech-bogie-box">
                 <!-- Obere Achse -->
                 <div class="tech-axle">
-                    <div class="tech-wheel-item" id="wh-top-left">
+                    <div class="tech-wheel-item" id="wh-top-left" onclick="selectWheel('wh-top-left')">
                         <div class="tech-wheel-name" id="wh-top-left-name">RAD 16</div>
                         <div class="tech-wheel-state" id="wh-top-left-st">OFFEN</div>
                     </div>
-                    <div class="tech-wheel-item" id="wh-top-right">
+                    <div class="tech-wheel-item" id="wh-top-right" onclick="selectWheel('wh-top-right')">
                         <div class="tech-wheel-name" id="wh-top-right-name">RAD 14</div>
-                        <div class="tech-wheel-state" id="wh-top-right-st">I.O.</div>
+                        <div class="tech-wheel-state" id="wh-top-right-st"></div>
                     </div>
                 </div>
 
@@ -575,21 +600,21 @@
 
                 <!-- Untere Achse -->
                 <div class="tech-axle">
-                    <div class="tech-wheel-item" id="wh-bot-left">
+                    <div class="tech-wheel-item" id="wh-bot-left" onclick="selectWheel('wh-bot-left')">
                         <div class="tech-wheel-name" id="wh-bot-left-name">RAD 15</div>
                         <div class="tech-wheel-state" id="wh-bot-left-st">I.O.</div>
                     </div>
-                    <div class="tech-wheel-item" id="wh-bot-right">
+                    <div class="tech-wheel-item" id="wh-bot-right" onclick="selectWheel('wh-bot-right')">
                         <div class="tech-wheel-name" id="wh-bot-right-name">RAD 13</div>
-                        <div class="tech-wheel-state" id="wh-bot-right-st">I.O.</div>
+                        <div class="tech-wheel-state" id="wh-bot-right-st"></div>
                     </div>
                 </div>
             </div>
 
-            <!-- Bemerkungsfeld -->
-            <div class="tech-log-box" id="nio-note-box" style="display: none;">
-                <div class="tech-log-label">BEFUND / BEMERKUNG:</div>
-                <div class="tech-log-content" id="nio-note-text"></div>
+            <!-- Bemerkungsfeld: Interaktiv bei Rad-Auswahl -->
+            <div class="tech-log-box" id="nio-note-box">
+                <div class="tech-log-label" id="nio-log-label">BEFUND / BEMERKUNG:</div>
+                <div class="tech-log-content" id="nio-note-text">Tippe auf ein Rad für Details</div>
             </div>
         </div>
 
@@ -597,8 +622,22 @@
     </div>
 
 <script>
+    // Versuch, Orientierung per API im Hochformat zu sperren (Kompass-Modus)
+    function lockOrientation() {
+        try {
+            if (screen.orientation && screen.orientation.lock) {
+                screen.orientation.lock('portrait').catch(() => {});
+            }
+        } catch (e) {}
+    }
+    window.addEventListener('load', lockOrientation);
+    window.addEventListener('resize', lockOrientation);
+
     const STAMMDATEN = [{"fz": "3201", "fw": "0213-2", "status": "open", "nio_wheels": [], "note": ""}, {"fz": "3201", "fw": "0213-4", "status": "open", "nio_wheels": [], "note": ""}, {"fz": "3202", "fw": "0205-1", "status": "open", "nio_wheels": [], "note": ""}, {"fz": "3202", "fw": "0205-2", "status": "open", "nio_wheels": [], "note": ""}, {"fz": "3202", "fw": "0205-4", "status": "open", "nio_wheels": [], "note": ""}, {"fz": "3203", "fw": "0276-1", "status": "open", "nio_wheels": [], "note": ""}, {"fz": "3203", "fw": "0276-2", "status": "open", "nio_wheels": [], "note": ""}, {"fz": "3203", "fw": "0276-4", "status": "open", "nio_wheels": [], "note": ""}, {"fz": "3204", "fw": "0241-1", "status": "open", "nio_wheels": [], "note": ""}, {"fz": "3204", "fw": "0241-2", "status": "open", "nio_wheels": [], "note": ""}, {"fz": "3204", "fw": "0241-4", "status": "open", "nio_wheels": [], "note": ""}, {"fz": "3205", "fw": "0229-1", "status": "open", "nio_wheels": [], "note": ""}, {"fz": "3205", "fw": "0229-2", "status": "open", "nio_wheels": [], "note": ""}, {"fz": "3205", "fw": "0229-4", "status": "open", "nio_wheels": [], "note": ""}, {"fz": "3206", "fw": "0261-1", "status": "open", "nio_wheels": [], "note": ""}, {"fz": "3206", "fw": "0261-2", "status": "open", "nio_wheels": [], "note": ""}, {"fz": "3206", "fw": "0261-4", "status": "open", "nio_wheels": [], "note": ""}, {"fz": "3207", "fw": "0222-1", "status": "open", "nio_wheels": [], "note": ""}, {"fz": "3207", "fw": "0222-2", "status": "open", "nio_wheels": [], "note": ""}, {"fz": "3207", "fw": "0222-4", "status": "open", "nio_wheels": [], "note": ""}, {"fz": "3208", "fw": "0278-1", "status": "open", "nio_wheels": [], "note": ""}, {"fz": "3208", "fw": "0278-2", "status": "open", "nio_wheels": [], "note": ""}, {"fz": "3208", "fw": "0278-4", "status": "open", "nio_wheels": [], "note": ""}, {"fz": "3209", "fw": "0268-1", "status": "open", "nio_wheels": [], "note": ""}, {"fz": "3209", "fw": "0268-2", "status": "open", "nio_wheels": [], "note": ""}, {"fz": "3209", "fw": "0268-4", "status": "open", "nio_wheels": [], "note": ""}, {"fz": "3210", "fw": "0238-1", "status": "open", "nio_wheels": [], "note": ""}, {"fz": "3210", "fw": "0238-2", "status": "open", "nio_wheels": [], "note": ""}, {"fz": "3210", "fw": "0238-4", "status": "open", "nio_wheels": [], "note": ""}, {"fz": "3211", "fw": "0232-1", "status": "open", "nio_wheels": [], "note": ""}, {"fz": "3211", "fw": "0232-2", "status": "open", "nio_wheels": [], "note": ""}, {"fz": "3211", "fw": "0232-4", "status": "open", "nio_wheels": [], "note": ""}, {"fz": "3212", "fw": "0226-1", "status": "done", "nio_wheels": [], "note": ""}, {"fz": "3212", "fw": "0226-2", "status": "done", "nio_wheels": [], "note": ""}, {"fz": "3212", "fw": "0226-4", "status": "done", "nio_wheels": [], "note": ""}, {"fz": "3213", "fw": "0239-1", "status": "done", "nio_wheels": [], "note": ""}, {"fz": "3213", "fw": "0239-2", "status": "done", "nio_wheels": [], "note": ""}, {"fz": "3213", "fw": "0239-4", "status": "done", "nio_wheels": [], "note": ""}, {"fz": "3214", "fw": "0215-1", "status": "done", "nio_wheels": [], "note": ""}, {"fz": "3214", "fw": "0215-2", "status": "done", "nio_wheels": [], "note": ""}, {"fz": "3214", "fw": "0215-4", "status": "done", "nio_wheels": [], "note": ""}, {"fz": "3215", "fw": "0209-1", "status": "open", "nio_wheels": [], "note": ""}, {"fz": "3215", "fw": "0209-2", "status": "open", "nio_wheels": [], "note": ""}, {"fz": "3215", "fw": "0209-4", "status": "open", "nio_wheels": [], "note": ""}, {"fz": "3216", "fw": "0207-1", "status": "open", "nio_wheels": [], "note": ""}, {"fz": "3216", "fw": "0207-2", "status": "open", "nio_wheels": [], "note": ""}, {"fz": "3216", "fw": "0207-4", "status": "open", "nio_wheels": [], "note": ""}, {"fz": "3217", "fw": "0237-1", "status": "open", "nio_wheels": [], "note": ""}, {"fz": "3217", "fw": "0237-2", "status": "open", "nio_wheels": [], "note": ""}, {"fz": "3217", "fw": "0237-4", "status": "open", "nio_wheels": [], "note": ""}, {"fz": "3218", "fw": "0240-1", "status": "done", "nio_wheels": [], "note": ""}, {"fz": "3218", "fw": "0240-2", "status": "done", "nio_wheels": [], "note": ""}, {"fz": "3218", "fw": "0240-4", "status": "done", "nio_wheels": [], "note": ""}, {"fz": "3219", "fw": "0214-1", "status": "open", "nio_wheels": [], "note": ""}, {"fz": "3219", "fw": "0214-2", "status": "open", "nio_wheels": [], "note": ""}, {"fz": "3219", "fw": "0214-4", "status": "open", "nio_wheels": [], "note": ""}, {"fz": "3220", "fw": "0260-1", "status": "open", "nio_wheels": [], "note": ""}, {"fz": "3220", "fw": "0260-2", "status": "open", "nio_wheels": [], "note": ""}, {"fz": "3220", "fw": "0260-4", "status": "open", "nio_wheels": [], "note": ""}, {"fz": "3221", "fw": "0231-1", "status": "open", "nio_wheels": [], "note": ""}, {"fz": "3221", "fw": "0231-2", "status": "open", "nio_wheels": [], "note": ""}, {"fz": "3221", "fw": "0231-4", "status": "open", "nio_wheels": [], "note": ""}, {"fz": "3222", "fw": "0208-1", "status": "open", "nio_wheels": [], "note": ""}, {"fz": "3222", "fw": "0208-2", "status": "open", "nio_wheels": [], "note": ""}, {"fz": "3222", "fw": "0208-4", "status": "open", "nio_wheels": [], "note": ""}, {"fz": "3223", "fw": "0202-1", "status": "open", "nio_wheels": [], "note": ""}, {"fz": "3223", "fw": "0202-2", "status": "open", "nio_wheels": [], "note": ""}, {"fz": "3223", "fw": "0202-4", "status": "open", "nio_wheels": [], "note": ""}, {"fz": "3224", "fw": "0227-1", "status": "open", "nio_wheels": [], "note": ""}, {"fz": "3224", "fw": "0227-2", "status": "open", "nio_wheels": [], "note": ""}, {"fz": "3224", "fw": "0227-4", "status": "open", "nio_wheels": [], "note": ""}, {"fz": "3225", "fw": "Rollbock", "status": "open", "nio_wheels": [], "note": ""}, {"fz": "3225", "fw": "Rollbock", "status": "open", "nio_wheels": [], "note": ""}, {"fz": "3225", "fw": "Rollbock", "status": "open", "nio_wheels": [], "note": ""}, {"fz": "3225", "fw": "Rollbock", "status": "open", "nio_wheels": [], "note": ""}, {"fz": "3226", "fw": "0201-1", "status": "done", "nio_wheels": [], "note": ""}, {"fz": "3226", "fw": "0201-2", "status": "done", "nio_wheels": [], "note": ""}, {"fz": "3226", "fw": "0201-4", "status": "done", "nio_wheels": [], "note": ""}, {"fz": "3227", "fw": "0221-1", "status": "open", "nio_wheels": [], "note": ""}, {"fz": "3227", "fw": "0221-2", "status": "open", "nio_wheels": [], "note": ""}, {"fz": "3227", "fw": "0221-4", "status": "open", "nio_wheels": [], "note": ""}, {"fz": "3228", "fw": "0280-1", "status": "open", "nio_wheels": [], "note": ""}, {"fz": "3228", "fw": "0280-2", "status": "open", "nio_wheels": [], "note": ""}, {"fz": "3228", "fw": "0280-4", "status": "open", "nio_wheels": [], "note": ""}, {"fz": "3229", "fw": "0234-1", "status": "open", "nio_wheels": [], "note": ""}, {"fz": "3229", "fw": "0234-2", "status": "open", "nio_wheels": [], "note": ""}, {"fz": "3229", "fw": "0234-4", "status": "open", "nio_wheels": [], "note": ""}, {"fz": "3230", "fw": "0211-1", "status": "done", "nio_wheels": [], "note": ""}, {"fz": "3230", "fw": "0211-2", "status": "done", "nio_wheels": [], "note": ""}, {"fz": "3230", "fw": "0211-4", "status": "done", "nio_wheels": [], "note": ""}, {"fz": "3231", "fw": "0245-1", "status": "open", "nio_wheels": [], "note": ""}, {"fz": "3231", "fw": "0245-2", "status": "open", "nio_wheels": [], "note": ""}, {"fz": "3231", "fw": "0245-4", "status": "open", "nio_wheels": [], "note": ""}, {"fz": "3232", "fw": "0203-1", "status": "open", "nio_wheels": [], "note": ""}, {"fz": "3232", "fw": "0203-2", "status": "open", "nio_wheels": [], "note": ""}, {"fz": "3232", "fw": "0203-4", "status": "open", "nio_wheels": [], "note": ""}, {"fz": "3233", "fw": "0217-1", "status": "open", "nio_wheels": [], "note": ""}, {"fz": "3233", "fw": "0217-2", "status": "open", "nio_wheels": [], "note": ""}, {"fz": "3233", "fw": "0217-4", "status": "open", "nio_wheels": [], "note": ""}, {"fz": "3234", "fw": "0225-1", "status": "open", "nio_wheels": [], "note": ""}, {"fz": "3234", "fw": "0225-2", "status": "open", "nio_wheels": [], "note": ""}, {"fz": "3234", "fw": "0225-4", "status": "open", "nio_wheels": [], "note": ""}, {"fz": "3235", "fw": "0235-1", "status": "done", "nio_wheels": [], "note": ""}, {"fz": "3235", "fw": "0235-2", "status": "done", "nio_wheels": [], "note": ""}, {"fz": "3235", "fw": "0235-4", "status": "done", "nio_wheels": [], "note": ""}, {"fz": "3236", "fw": "0223-1", "status": "open", "nio_wheels": [], "note": ""}, {"fz": "3236", "fw": "0223-2", "status": "open", "nio_wheels": [], "note": ""}, {"fz": "3236", "fw": "0223-4", "status": "open", "nio_wheels": [], "note": ""}, {"fz": "3237", "fw": "0219-1", "status": "open", "nio_wheels": [], "note": ""}, {"fz": "3237", "fw": "0219-2", "status": "open", "nio_wheels": [], "note": ""}, {"fz": "3237", "fw": "0219-4", "status": "open", "nio_wheels": [], "note": ""}, {"fz": "3238", "fw": "0288-1", "status": "open", "nio_wheels": [], "note": ""}, {"fz": "3238", "fw": "0288-2", "status": "open", "nio_wheels": [], "note": ""}, {"fz": "3238", "fw": "0288-4", "status": "open", "nio_wheels": [], "note": ""}, {"fz": "3239", "fw": "0233-1", "status": "open", "nio_wheels": [], "note": ""}, {"fz": "3239", "fw": "0233-2", "status": "open", "nio_wheels": [], "note": ""}, {"fz": "3239", "fw": "0233-4", "status": "open", "nio_wheels": [], "note": ""}, {"fz": "3240", "fw": "0242-1", "status": "open", "nio_wheels": [], "note": ""}, {"fz": "3240", "fw": "0242-2", "status": "open", "nio_wheels": [], "note": ""}, {"fz": "3240", "fw": "0242-4", "status": "open", "nio_wheels": [], "note": ""}, {"fz": "3241", "fw": "0206-1", "status": "open", "nio_wheels": [], "note": ""}, {"fz": "3241", "fw": "0206-2", "status": "open", "nio_wheels": [], "note": ""}, {"fz": "3241", "fw": "0206-4", "status": "open", "nio_wheels": [], "note": ""}, {"fz": "3242", "fw": "0270-1", "status": "open", "nio_wheels": [], "note": ""}, {"fz": "3242", "fw": "0270-2", "status": "open", "nio_wheels": [], "note": ""}, {"fz": "3242", "fw": "0270-4", "status": "open", "nio_wheels": [], "note": ""}, {"fz": "3243", "fw": "0281-1", "status": "open", "nio_wheels": [], "note": ""}, {"fz": "3243", "fw": "0281-2", "status": "open", "nio_wheels": [], "note": ""}, {"fz": "3243", "fw": "0281-4", "status": "open", "nio_wheels": [], "note": ""}, {"fz": "3244", "fw": "0282-1", "status": "open", "nio_wheels": [], "note": ""}, {"fz": "3244", "fw": "0282-2", "status": "open", "nio_wheels": [], "note": ""}, {"fz": "3244", "fw": "0282-4", "status": "open", "nio_wheels": [], "note": ""}, {"fz": "3245", "fw": "0283-1", "status": "done", "nio_wheels": [], "note": ""}, {"fz": "3245", "fw": "0283-2", "status": "done", "nio_wheels": [], "note": ""}, {"fz": "3245", "fw": "0283-4", "status": "nio", "nio_wheels": ["Rad 16"], "note": "Schleifkontakt konnte nicht rausgeschraubt werden"}, {"fz": "3246", "fw": "0284-1", "status": "open", "nio_wheels": [], "note": ""}, {"fz": "3246", "fw": "0284-2", "status": "open", "nio_wheels": [], "note": ""}, {"fz": "3246", "fw": "0284-4", "status": "open", "nio_wheels": [], "note": ""}, {"fz": "3247", "fw": "0285-1", "status": "open", "nio_wheels": [], "note": ""}, {"fz": "3247", "fw": "0285-2", "status": "open", "nio_wheels": [], "note": ""}, {"fz": "3247", "fw": "0285-4", "status": "open", "nio_wheels": [], "note": ""}, {"fz": "3248", "fw": "0286-1", "status": "open", "nio_wheels": [], "note": ""}, {"fz": "3248", "fw": "0286-2", "status": "open", "nio_wheels": [], "note": ""}, {"fz": "3248", "fw": "0286-4", "status": "open", "nio_wheels": [], "note": ""}, {"fz": "3249", "fw": "0287-1", "status": "open", "nio_wheels": [], "note": ""}, {"fz": "3249", "fw": "0287-2", "status": "open", "nio_wheels": [], "note": ""}, {"fz": "3249", "fw": "0287-4", "status": "open", "nio_wheels": [], "note": ""}, {"fz": "3401", "fw": "0246-1", "status": "done", "nio_wheels": [], "note": ""}, {"fz": "3401", "fw": "0246-2", "status": "done", "nio_wheels": [], "note": ""}, {"fz": "3401", "fw": "0246-4", "status": "done", "nio_wheels": [], "note": ""}, {"fz": "3402", "fw": "0255-1", "status": "open", "nio_wheels": [], "note": ""}, {"fz": "3402", "fw": "0255-2", "status": "open", "nio_wheels": [], "note": ""}, {"fz": "3402", "fw": "0255-4", "status": "open", "nio_wheels": [], "note": ""}, {"fz": "3403", "fw": "0265-1", "status": "open", "nio_wheels": [], "note": ""}, {"fz": "3403", "fw": "0265-2", "status": "open", "nio_wheels": [], "note": ""}, {"fz": "3403", "fw": "0265-4", "status": "open", "nio_wheels": [], "note": ""}, {"fz": "3404", "fw": "0271-1", "status": "open", "nio_wheels": [], "note": ""}, {"fz": "3404", "fw": "0271-2", "status": "open", "nio_wheels": [], "note": ""}, {"fz": "3404", "fw": "0271-4", "status": "open", "nio_wheels": [], "note": ""}, {"fz": "3405", "fw": "0257-1", "status": "open", "nio_wheels": [], "note": ""}, {"fz": "3405", "fw": "0257-2", "status": "open", "nio_wheels": [], "note": ""}, {"fz": "3405", "fw": "0257-4", "status": "open", "nio_wheels": [], "note": ""}, {"fz": "3406", "fw": "0272-1", "status": "open", "nio_wheels": [], "note": ""}, {"fz": "3406", "fw": "0272-2", "status": "open", "nio_wheels": [], "note": ""}, {"fz": "3406", "fw": "0272-4", "status": "open", "nio_wheels": [], "note": ""}, {"fz": "3407", "fw": "0228-1", "status": "open", "nio_wheels": [], "note": ""}, {"fz": "3407", "fw": "0228-2", "status": "open", "nio_wheels": [], "note": ""}, {"fz": "3407", "fw": "0228-4", "status": "open", "nio_wheels": [], "note": ""}, {"fz": "3408", "fw": "0244-1", "status": "open", "nio_wheels": [], "note": ""}, {"fz": "3408", "fw": "0244-2", "status": "open", "nio_wheels": [], "note": ""}, {"fz": "3408", "fw": "0244-4", "status": "open", "nio_wheels": [], "note": ""}, {"fz": "3409", "fw": "0256-1", "status": "open", "nio_wheels": [], "note": ""}, {"fz": "3409", "fw": "0256-2", "status": "open", "nio_wheels": [], "note": ""}, {"fz": "3409", "fw": "0256-4", "status": "open", "nio_wheels": [], "note": ""}, {"fz": "3410", "fw": "0254-1", "status": "done", "nio_wheels": [], "note": ""}, {"fz": "3410", "fw": "0254-2", "status": "done", "nio_wheels": [], "note": ""}, {"fz": "3410", "fw": "0254-4", "status": "done", "nio_wheels": [], "note": ""}, {"fz": "3411", "fw": "0269-1", "status": "open", "nio_wheels": [], "note": ""}, {"fz": "3411", "fw": "0269-2", "status": "open", "nio_wheels": [], "note": ""}, {"fz": "3411", "fw": "0269-4", "status": "open", "nio_wheels": [], "note": ""}, {"fz": "3412", "fw": "0224-1", "status": "open", "nio_wheels": [], "note": ""}, {"fz": "3412", "fw": "0224-2", "status": "open", "nio_wheels": [], "note": ""}, {"fz": "3412", "fw": "0224-4", "status": "open", "nio_wheels": [], "note": ""}, {"fz": "3413", "fw": "0216-1", "status": "open", "nio_wheels": [], "note": ""}, {"fz": "3413", "fw": "0216-2", "status": "open", "nio_wheels": [], "note": ""}, {"fz": "3413", "fw": "0216-4", "status": "open", "nio_wheels": [], "note": ""}, {"fz": "3414", "fw": "0264-1", "status": "done", "nio_wheels": [], "note": ""}, {"fz": "3414", "fw": "0264-2", "status": "done", "nio_wheels": [], "note": ""}, {"fz": "3414", "fw": "0264-4", "status": "done", "nio_wheels": [], "note": ""}, {"fz": "3415", "fw": "0274-1", "status": "open", "nio_wheels": [], "note": ""}, {"fz": "3415", "fw": "0274-2", "status": "open", "nio_wheels": [], "note": ""}, {"fz": "3415", "fw": "0274-4", "status": "open", "nio_wheels": [], "note": ""}, {"fz": "3416", "fw": "0218-1", "status": "open", "nio_wheels": [], "note": ""}, {"fz": "3416", "fw": "0218-2", "status": "open", "nio_wheels": [], "note": ""}, {"fz": "3416", "fw": "0218-4", "status": "open", "nio_wheels": [], "note": ""}, {"fz": "3417", "fw": "0259-1", "status": "done", "nio_wheels": [], "note": ""}, {"fz": "3417", "fw": "0259-2", "status": "done", "nio_wheels": [], "note": ""}, {"fz": "3417", "fw": "0259-4", "status": "done", "nio_wheels": [], "note": ""}, {"fz": "3418", "fw": "0220-1", "status": "done", "nio_wheels": [], "note": ""}, {"fz": "3418", "fw": "0220-2", "status": "done", "nio_wheels": [], "note": ""}, {"fz": "3418", "fw": "0220-4", "status": "done", "nio_wheels": [], "note": ""}, {"fz": "3419", "fw": "0263-1", "status": "done", "nio_wheels": [], "note": ""}, {"fz": "3419", "fw": "0263-2", "status": "done", "nio_wheels": [], "note": ""}, {"fz": "3419", "fw": "0263-4", "status": "done", "nio_wheels": [], "note": ""}, {"fz": "3420", "fw": "0262-1", "status": "done", "nio_wheels": [], "note": ""}, {"fz": "3420", "fw": "0262-2", "status": "done", "nio_wheels": [], "note": ""}, {"fz": "3420", "fw": "0262-4", "status": "done", "nio_wheels": [], "note": ""}, {"fz": "3421", "fw": "0266-1", "status": "open", "nio_wheels": [], "note": ""}, {"fz": "3421", "fw": "0266-2", "status": "open", "nio_wheels": [], "note": ""}, {"fz": "3421", "fw": "0266-4", "status": "open", "nio_wheels": [], "note": ""}, {"fz": "3422", "fw": "0230-1", "status": "open", "nio_wheels": [], "note": ""}, {"fz": "3422", "fw": "0230-2", "status": "open", "nio_wheels": [], "note": ""}, {"fz": "3422", "fw": "0230-4", "status": "open", "nio_wheels": [], "note": ""}, {"fz": "3423", "fw": "0248-1", "status": "open", "nio_wheels": [], "note": ""}, {"fz": "3423", "fw": "0248-2", "status": "open", "nio_wheels": [], "note": ""}, {"fz": "3423", "fw": "0248-4", "status": "open", "nio_wheels": [], "note": ""}, {"fz": "3424", "fw": "0258-1", "status": "open", "nio_wheels": [], "note": ""}, {"fz": "3424", "fw": "0258-2", "status": "open", "nio_wheels": [], "note": ""}, {"fz": "3424", "fw": "0258-4", "status": "open", "nio_wheels": [], "note": ""}, {"fz": "3425", "fw": "0253-1", "status": "open", "nio_wheels": [], "note": ""}, {"fz": "3425", "fw": "0253-2", "status": "open", "nio_wheels": [], "note": ""}, {"fz": "3425", "fw": "0253-4", "status": "open", "nio_wheels": [], "note": ""}, {"fz": "3426", "fw": "0267-1", "status": "done", "nio_wheels": [], "note": ""}, {"fz": "3426", "fw": "0267-2", "status": "done", "nio_wheels": [], "note": ""}, {"fz": "3426", "fw": "0267-4", "status": "done", "nio_wheels": [], "note": ""}, {"fz": "3427", "fw": "0277-1", "status": "done", "nio_wheels": [], "note": ""}, {"fz": "3427", "fw": "0277-2", "status": "done", "nio_wheels": [], "note": ""}, {"fz": "3427", "fw": "0277-4", "status": "done", "nio_wheels": [], "note": ""}, {"fz": "3428", "fw": "0236-1", "status": "done", "nio_wheels": [], "note": ""}, {"fz": "3428", "fw": "0236-2", "status": "done", "nio_wheels": [], "note": ""}, {"fz": "3428", "fw": "0236-4", "status": "done", "nio_wheels": [], "note": ""}, {"fz": "3429", "fw": "0279-1", "status": "open", "nio_wheels": [], "note": ""}, {"fz": "3429", "fw": "0279-2", "status": "open", "nio_wheels": [], "note": ""}, {"fz": "3429", "fw": "0279-4", "status": "open", "nio_wheels": [], "note": ""}, {"fz": "3430", "fw": "0252-1", "status": "open", "nio_wheels": [], "note": ""}, {"fz": "3430", "fw": "0252-2", "status": "open", "nio_wheels": [], "note": ""}, {"fz": "3430", "fw": "0252-4", "status": "open", "nio_wheels": [], "note": ""}, {"fz": "3431", "fw": "0251-1", "status": "open", "nio_wheels": [], "note": ""}, {"fz": "3431", "fw": "0251-2", "status": "open", "nio_wheels": [], "note": ""}, {"fz": "3431", "fw": "0251-4", "status": "open", "nio_wheels": [], "note": ""}, {"fz": "3432", "fw": "0250-1", "status": "open", "nio_wheels": [], "note": ""}, {"fz": "3432", "fw": "0250-2", "status": "open", "nio_wheels": [], "note": ""}, {"fz": "3432", "fw": "0250-4", "status": "open", "nio_wheels": [], "note": ""}, {"fz": "3433", "fw": "0275-1", "status": "open", "nio_wheels": [], "note": ""}, {"fz": "3433", "fw": "0275-2", "status": "open", "nio_wheels": [], "note": ""}, {"fz": "3433", "fw": "0275-4", "status": "open", "nio_wheels": [], "note": ""}, {"fz": "3434", "fw": "0273-1", "status": "open", "nio_wheels": [], "note": ""}, {"fz": "3434", "fw": "0273-2", "status": "open", "nio_wheels": [], "note": ""}, {"fz": "3434", "fw": "0273-4", "status": "open", "nio_wheels": [], "note": ""}, {"fz": "3435", "fw": "0249-1", "status": "done", "nio_wheels": [], "note": ""}, {"fz": "3435", "fw": "0249-2", "status": "done", "nio_wheels": [], "note": ""}, {"fz": "3435", "fw": "0249-4", "status": "done", "nio_wheels": [], "note": ""}];
+
     const inputField = document.getElementById('dg-input');
+    let currentNioMatch = null;
+    let wheelDataMap = {};
 
     // Statistik berechnen
     function updateStats() {
@@ -623,8 +662,7 @@
         inputField.value = inputField.value.slice(0, -1);
     }
 
-    // Normalisierung: Entfernt Leerzeichen/Bindestriche und führende Nullen
-    // '0283-4', '02834', '2834', '283-4' werden alle zu '2834'
+    // Normalisierung: '0283-4', '02834', '2834', '283-4' werden alle zu '2834'
     function normalizeKey(str) {
         if (!str) return '';
         let s = String(str).trim().toLowerCase().replace(/[^a-z0-9]/g, '');
@@ -662,31 +700,32 @@
     });
 
     // Rad-Layout Ermittlung nach Wagenteil (A, C, B)
+    // Bei -1 (Wagen A) und -4 (Wagen B) sind Räder 3&4 bzw. 13&14 NICHT zu prüfen!
     function getBogieLayout(fwStr) {
         if (fwStr.endsWith('-1')) {
             return {
                 car: 'A',
-                topLeft: 'RAD 4',
-                topRight: 'RAD 2',
-                botLeft: 'RAD 3',
-                botRight: 'RAD 1'
+                topLeft:  { label: 'RAD 4',  isInspectable: false },
+                topRight: { label: 'RAD 2',  isInspectable: true  },
+                botLeft:  { label: 'RAD 3',  isInspectable: false },
+                botRight: { label: 'RAD 1',  isInspectable: true  }
             };
         } else if (fwStr.endsWith('-2')) {
             return {
                 car: 'C',
-                topLeft: 'RAD 8',
-                topRight: 'RAD 6',
-                botLeft: 'RAD 7',
-                botRight: 'RAD 5'
+                topLeft:  { label: 'RAD 8',  isInspectable: true },
+                topRight: { label: 'RAD 6',  isInspectable: true },
+                botLeft:  { label: 'RAD 7',  isInspectable: true },
+                botRight: { label: 'RAD 5',  isInspectable: true }
             };
         } else {
             // Endung -4 oder Standard Wagen B
             return {
                 car: 'B',
-                topLeft: 'RAD 16',
-                topRight: 'RAD 14',
-                botLeft: 'RAD 15',
-                botRight: 'RAD 13'
+                topLeft:  { label: 'RAD 16', isInspectable: true  },
+                topRight: { label: 'RAD 14', isInspectable: false },
+                botLeft:  { label: 'RAD 15', isInspectable: true  },
+                botRight: { label: 'RAD 13', isInspectable: false }
             };
         }
     }
@@ -697,13 +736,12 @@
 
         const normVal = normalizeKey(rawVal);
 
-        // Fahrwerk suchen (exakt oder ohne führende Null / ohne Bindestrich)
+        // Fahrwerk suchen
         const match = STAMMDATEN.find(item => {
             return normalizeKey(item.fw) === normVal;
         });
 
         if (!match) {
-            // Prüfen ob versehentlich eine Zugnummer eingegeben wurde
             const isTrain = STAMMDATEN.some(d => normalizeKey(d.fz) === normVal);
             if (isTrain) {
                 document.getElementById('sub-yellow').innerHTML = 'Eingegeben: <strong>' + escapeHtml(rawVal) + '</strong><br><span style="font-size:0.9rem; opacity:0.9;">Das ist eine Fahrzeugnummer.<br>Bitte Drehgestellnummer eingeben (z. B. 2834 bzw. 0283-4).</span>';
@@ -717,30 +755,24 @@
         const detailText = 'Fahrwerk: <strong>' + escapeHtml(match.fw) + '</strong> &nbsp;|&nbsp; Zug: <strong>' + escapeHtml(match.fz) + '</strong>';
 
         if (match.status === 'nio') {
-            // Technisches Schema für n.i.O.
-            const layout = getBogieLayout(match.fw);
+            currentNioMatch = match;
+            wheelDataMap = {};
 
+            const layout = getBogieLayout(match.fw);
             const openWheels = match.nio_wheels.length > 0 ? match.nio_wheels.join(', ') : 'RÄDER';
             document.getElementById('nio-header-text').innerText = openWheels.toUpperCase() + ' OFFEN';
             document.getElementById('nio-sub-info').innerText = 'FAHRWERK: ' + match.fw + ' | ZUG: ' + match.fz + ' (WAGEN ' + layout.car + ')';
 
-            // Drehgestellnummer zentriert
             document.getElementById('bogie-nr-display').innerText = match.fw;
 
-            // Räder setzen
-            renderWheel('wh-top-left', 'wh-top-left-name', 'wh-top-left-st', layout.topLeft, match.nio_wheels);
-            renderWheel('wh-top-right', 'wh-top-right-name', 'wh-top-right-st', layout.topRight, match.nio_wheels);
-            renderWheel('wh-bot-left', 'wh-bot-left-name', 'wh-bot-left-st', layout.botLeft, match.nio_wheels);
-            renderWheel('wh-bot-right', 'wh-bot-right-name', 'wh-bot-right-st', layout.botRight, match.nio_wheels);
+            // Räder aufbauen
+            setupWheel('wh-top-left',  'wh-top-left-name',  'wh-top-left-st',  layout.topLeft,  match.nio_wheels);
+            setupWheel('wh-top-right', 'wh-top-right-name', 'wh-top-right-st', layout.topRight, match.nio_wheels);
+            setupWheel('wh-bot-left',  'wh-bot-left-name',  'wh-bot-left-st',  layout.botLeft,  match.nio_wheels);
+            setupWheel('wh-bot-right', 'wh-bot-right-name', 'wh-bot-right-st', layout.botRight, match.nio_wheels);
 
-            // Befund-Protokoll
-            const noteBox = document.getElementById('nio-note-box');
-            if (match.note) {
-                document.getElementById('nio-note-text').innerText = match.note;
-                noteBox.style.display = 'block';
-            } else {
-                noteBox.style.display = 'none';
-            }
+            // Bemerkungsbox: Anfangszustand (Hinweis zur Auswahl)
+            resetSelectionAndNote(match);
 
             showOverlay('overlay-nio');
 
@@ -753,16 +785,32 @@
         }
     }
 
-    function renderWheel(boxId, nameId, statusId, wheelLabel, nioWheelsList) {
+    function setupWheel(boxId, nameId, statusId, wheelConfig, nioWheelsList) {
         const box = document.getElementById(boxId);
         const nameEl = document.getElementById(nameId);
         const statusEl = document.getElementById(statusId);
 
-        nameEl.innerText = wheelLabel;
+        box.classList.remove('wheel-selected');
+        nameEl.innerText = wheelConfig.label;
+
+        // Prüfen ob ungeprüftes Rad (3&4 bei -1 bzw. 13&14 bei -4)
+        if (!wheelConfig.isInspectable) {
+            box.className = 'tech-wheel-item wheel-untested';
+            statusEl.innerText = '';
+            statusEl.style.display = 'none';
+            wheelDataMap[boxId] = {
+                label: wheelConfig.label,
+                isNio: false,
+                isInspectable: false
+            };
+            return;
+        }
+
+        statusEl.style.display = 'block';
 
         const isNio = nioWheelsList.some(nw => {
             const nwClean = nw.replace(/[^0-9]/g, '');
-            const labelClean = wheelLabel.replace(/[^0-9]/g, '');
+            const labelClean = wheelConfig.label.replace(/[^0-9]/g, '');
             return nwClean === labelClean;
         });
 
@@ -772,6 +820,57 @@
         } else {
             box.className = 'tech-wheel-item wheel-ok';
             statusEl.innerText = 'I.O.';
+        }
+
+        wheelDataMap[boxId] = {
+            label: wheelConfig.label,
+            isNio: isNio,
+            isInspectable: true
+        };
+    }
+
+    function resetSelectionAndNote(match) {
+        ['wh-top-left', 'wh-top-right', 'wh-bot-left', 'wh-bot-right'].forEach(id => {
+            document.getElementById(id).classList.remove('wheel-selected');
+        });
+
+        const labelEl = document.getElementById('nio-log-label');
+        const contentEl = document.getElementById('nio-note-text');
+
+        if (match.nio_wheels && match.nio_wheels.length > 0) {
+            labelEl.innerText = 'BEFUND / BEMERKUNG:';
+            contentEl.innerHTML = '<span class="tech-log-hint">Tippe auf ein rotes Rad für Details</span>';
+        } else {
+            labelEl.innerText = 'BEFUND / BEMERKUNG:';
+            contentEl.innerText = match.note || 'Keine Bemerkung vorhanden';
+        }
+    }
+
+    function selectWheel(boxId) {
+        const wData = wheelDataMap[boxId];
+        if (!wData) return;
+
+        // Ungeprüfte Räder ignorieren
+        if (!wData.isInspectable) {
+            return;
+        }
+
+        ['wh-top-left', 'wh-top-right', 'wh-bot-left', 'wh-bot-right'].forEach(id => {
+            document.getElementById(id).classList.remove('wheel-selected');
+        });
+
+        const selectedBox = document.getElementById(boxId);
+        selectedBox.classList.add('wheel-selected');
+
+        const labelEl = document.getElementById('nio-log-label');
+        const contentEl = document.getElementById('nio-note-text');
+
+        if (wData.isNio) {
+            labelEl.innerText = 'BEFUND (' + wData.label + '):';
+            contentEl.innerText = currentNioMatch && currentNioMatch.note ? currentNioMatch.note : 'Befund offen (Kein Detailtext hinterlegt)';
+        } else {
+            labelEl.innerText = 'STATUS (' + wData.label + '):';
+            contentEl.innerText = 'In Ordnung (Prüfung i.O.)';
         }
     }
 
@@ -783,6 +882,7 @@
         ['overlay-red', 'overlay-green', 'overlay-yellow', 'overlay-nio'].forEach(id => {
             document.getElementById(id).style.display = 'none';
         });
+        currentNioMatch = null;
         inputField.value = '';
     }
 
